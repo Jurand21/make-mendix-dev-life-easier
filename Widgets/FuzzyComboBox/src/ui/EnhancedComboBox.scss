@@ -1,0 +1,404 @@
+.enhanced-combobox {
+    position: relative;
+    display: block;
+    width: 100%;
+
+    &__control {
+        position: relative;
+    }
+
+    &__input {
+        width: 100%;
+        padding-right: 2rem;
+        box-sizing: border-box;
+    }
+
+    // Filter type "none": a plain dropdown, the input is read-only and shows a pointer.
+    &__input--nofilter {
+        cursor: pointer;
+        caret-color: transparent;
+    }
+
+    // Custom content "Yes": the content of the selected option is drawn over the input, the input keeps the caption
+    // as its value (screen readers and form behaviour) but its text is hidden.
+    &__input--hidden {
+        color: transparent;
+        text-shadow: none;
+    }
+
+    &__selected-content {
+        position: absolute;
+        top: 1px;
+        bottom: 1px;
+        left: 1px;
+        right: 2rem;
+        display: flex;
+        align-items: center;
+        padding: 0 0.75rem;
+        overflow: hidden;
+        border-radius: var(--border-radius-default, 4px);
+        background: var(--bg-color, #fff);
+        pointer-events: none;
+    }
+
+    &__custom-content {
+        min-width: 0;
+    }
+
+    &__clear {
+        position: absolute;
+        top: 50%;
+        right: 0.5rem;
+        transform: translateY(-50%);
+        border: 0;
+        background: transparent;
+        padding: 0 0.25rem;
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+        color: var(--gray-dark, #6c7180);
+
+        &:hover {
+            color: var(--font-color-default, #0a1325);
+        }
+    }
+
+    // Multiple selection with labels: the control looks like one input that holds the labels and the text field.
+    &__control--labels {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 2rem 3px 6px;
+        min-height: 2.25rem;
+        background: var(--bg-color, #fff);
+        border: 1px solid var(--border-color-default, #ced0d3);
+        border-radius: var(--border-radius-default, 4px);
+
+        &:focus-within {
+            border-color: var(--brand-primary, #264ae5);
+            outline: 2px solid var(--brand-primary, #264ae5);
+            outline-offset: -1px;
+        }
+
+        // The text field sits inside the framed control: Atlas form-control focus styles must not draw a second frame.
+        .enhanced-combobox__input.form-control,
+        .enhanced-combobox__input.form-control:focus,
+        .enhanced-combobox__input.form-control:focus-visible,
+        .enhanced-combobox__input {
+            flex: 1 1 6rem;
+            width: auto;
+            min-width: 6rem;
+            padding: 3px 4px;
+            border: 0;
+            box-shadow: none;
+            background: transparent;
+            outline: none;
+        }
+    }
+
+    &__chip {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        padding: 1px 2px 1px 8px;
+        border-radius: 12px;
+        background: var(--bg-color-secondary, #eef0f3);
+        border: 1px solid var(--border-color-default, #ced0d3);
+        line-height: 1.5;
+    }
+
+    &__chip-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__chip-remove {
+        border: 0;
+        background: transparent;
+        padding: 0 6px;
+        margin-left: 2px;
+        font-size: 1.1rem;
+        line-height: 1;
+        cursor: pointer;
+        color: var(--gray-dark, #6c7180);
+        border-radius: 50%;
+
+        &:hover {
+            color: var(--font-color-default, #0a1325);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--brand-primary, #264ae5);
+            outline-offset: 1px;
+        }
+    }
+
+    &__select-all {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 12px;
+        border: 0;
+        border-bottom: 1px solid var(--border-color-default, #ced0d3);
+        background: transparent;
+        font: inherit;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+            background: var(--bg-color-secondary, #eef0f3);
+        }
+
+        &:disabled {
+            cursor: default;
+            opacity: 0.5;
+        }
+    }
+
+    &__checkbox {
+        display: inline-block;
+        flex: 0 0 16px;
+        box-sizing: border-box;
+        width: 16px;
+        min-width: 16px;
+        height: 16px;
+        margin: 0 8px 0 0;
+        padding: 0;
+        line-height: 0;
+        vertical-align: middle;
+        border: 1px solid var(--border-color-default, #8a909c);
+        border-radius: 3px;
+        background: var(--bg-color, #fff);
+        position: relative;
+
+        &--checked {
+            background: var(--brand-primary, #264ae5);
+            border-color: var(--brand-primary, #264ae5);
+
+            &::after {
+                content: "";
+                position: absolute;
+                box-sizing: border-box;
+                left: 50%;
+                top: 45%;
+                width: 5px;
+                height: 9px;
+                border: solid #fff;
+                border-width: 0 2px 2px 0;
+                transform: translate(-50%, -50%) rotate(45deg);
+            }
+        }
+    }
+
+    &__select-all &__checkbox {
+        margin-right: 0;
+    }
+
+    &__preview-info {
+        margin-top: 2px;
+        font-size: 0.8em;
+        font-style: italic;
+        color: var(--gray, #6c7180);
+    }
+
+    &__text {
+        display: block;
+        min-height: 1.5em;
+    }
+
+    &__sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    &__popup {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        margin: 2px 0 0;
+        background: var(--bg-color, #fff);
+        color: var(--font-color-default, #0a1325);
+        border: 1px solid var(--border-color-default, #ced0d3);
+        border-radius: var(--border-radius-default, 4px);
+        box-shadow: 0 4px 12px rgba(10, 19, 37, 0.15);
+    }
+
+    &__list {
+        margin: 0;
+        padding: 4px 0;
+        list-style: none;
+        max-height: 320px;
+        overflow-y: auto;
+    }
+
+    &__footer {
+        padding: 6px 12px;
+        border-top: 1px solid var(--border-color-default, #ced0d3);
+    }
+
+    &__hint {
+        padding: 6px 12px;
+        font-size: 0.85em;
+        color: var(--gray-dark, #6c7180);
+        border-top: 1px solid var(--border-color-default, #ced0d3);
+    }
+
+    &__loading {
+        font-style: italic;
+    }
+
+    &__option {
+        padding: 6px 12px;
+        cursor: pointer;
+
+        &--multi {
+            display: flex;
+            align-items: center;
+            font-weight: normal;
+            line-height: 1.4;
+
+            > :last-child {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+        }
+
+        &--selected:not(&--multi) {
+            font-weight: 600;
+        }
+
+        &--active {
+            background: var(--bg-color-secondary, #eef0f3);
+        }
+    }
+
+    &__match {
+        background: var(--brand-warning-light, #fff1c2);
+        color: inherit;
+        padding: 0;
+        border-radius: 2px;
+        font-weight: 700;
+    }
+
+    &__empty {
+        padding: 6px 12px;
+        color: var(--gray, #6c7180);
+        cursor: default;
+    }
+
+    &__spinner {
+        display: inline-block;
+        width: 0.9rem;
+        height: 0.9rem;
+        margin-right: 8px;
+        vertical-align: -0.15em;
+        border: 2px solid var(--border-color-default, #ced0d3);
+        border-top-color: var(--brand-primary, #264ae5);
+        border-radius: 50%;
+        animation: enhanced-combobox-spin 0.8s linear infinite;
+    }
+
+    &__skeleton {
+        display: flex;
+        align-items: center;
+        padding: 6px 12px;
+    }
+
+    &__skeleton-bar,
+    &__skeleton-box {
+        display: block;
+        height: 1rem;
+        border-radius: 4px;
+        background: linear-gradient(90deg, rgba(194, 194, 194, 0.2) 0%, #d2d2d2 100%);
+        background-size: 300% 100%;
+        animation: enhanced-combobox-skeleton 1s linear infinite alternate;
+    }
+
+    &__skeleton-bar {
+        width: 9rem;
+    }
+
+    &__skeleton-box {
+        flex: 0 0 auto;
+        width: 1rem;
+        margin-right: 8px;
+    }
+
+    &__option .enhanced-combobox__custom-content {
+        display: block;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .enhanced-combobox__spinner,
+    .enhanced-combobox__skeleton-bar,
+    .enhanced-combobox__skeleton-box {
+        animation: none;
+    }
+}
+
+@keyframes enhanced-combobox-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@keyframes enhanced-combobox-skeleton {
+    0% {
+        background-position: right;
+    }
+}
+
+// Atlas design properties (see README, "Design properties"). Mendix puts the chosen classes on the wrapper of the
+// widget (the form group that also holds the label), so these classes work on descendants.
+.enhanced-combobox-no-background {
+    .enhanced-combobox__input,
+    .enhanced-combobox__control--labels,
+    .enhanced-combobox__selected-content {
+        background: transparent;
+    }
+}
+
+.enhanced-combobox-color-primary,
+.enhanced-combobox-color-success,
+.enhanced-combobox-color-warning,
+.enhanced-combobox-color-danger {
+    .enhanced-combobox__input,
+    .enhanced-combobox__control--labels {
+        color: var(--enhanced-combobox-color);
+        border-color: var(--enhanced-combobox-color);
+    }
+
+    .enhanced-combobox__control--labels .enhanced-combobox__input {
+        border-color: transparent;
+    }
+}
+
+.enhanced-combobox-color-primary {
+    --enhanced-combobox-color: var(--brand-primary, #264ae5);
+}
+
+.enhanced-combobox-color-success {
+    --enhanced-combobox-color: var(--brand-success, #3cb33d);
+}
+
+.enhanced-combobox-color-warning {
+    --enhanced-combobox-color: var(--brand-warning, #f99b1d);
+}
+
+.enhanced-combobox-color-danger {
+    --enhanced-combobox-color: var(--brand-danger, #e33f4e);
+}

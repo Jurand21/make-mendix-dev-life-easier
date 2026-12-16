@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<widget id="fuzzy.relatedlist.RelatedList" pluginWidget="true" needsEntityContext="true" offlineCapable="true" supportedPlatform="Web" xmlns="http://www.mendix.com/widget/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../node_modules/mendix/custom_widget.xsd">
+    <name>Related List</name>
+    <description>Shows the related objects of one row, for example in a Data Grid 2 custom content column, as text or labels. Needs one Related List Loader on the same page.</description>
+    <studioProCategory>Display</studioProCategory>
+    <properties>
+        <propertyGroup caption="General">
+            <propertyGroup caption="Loader">
+                <property key="loaderName" type="string" defaultValue="default">
+                    <caption>Loader name</caption>
+                    <description>The name of the Related List Loader on this page that supplies the data. It must be identical in the loader and in every Related List that uses it.</description>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Row">
+                <property key="rowObject" type="datasource" isList="false" required="false">
+                    <caption>Row object</caption>
+                    <description>Use this with a loader that links over an association: set the source to Context so the widget knows which row it is in. Leave it empty when you use Row key.</description>
+                </property>
+                <property key="rowKey" type="expression" required="false">
+                    <caption>Row key</caption>
+                    <description>Use this with a loader that links over an attribute: an expression that returns the value the related objects point to, for example $currentObject/Code. The value must be unique per row.</description>
+                    <returnType type="String" />
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Conditional visibility">
+                <systemProperty key="Visibility" />
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Display">
+            <propertyGroup caption="Appearance">
+                <property key="display" type="enumeration" defaultValue="text">
+                    <caption>Display as</caption>
+                    <description>Text shows the captions in one line with a separator. Labels shows every caption as a label in a list.</description>
+                    <enumerationValues>
+                        <enumerationValue key="text">Text</enumerationValue>
+                        <enumerationValue key="labels">Labels</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="separator" type="string" defaultValue=", ">
+                    <caption>Separator</caption>
+                    <description>The text between two captions when the display is Text.</description>
+                </property>
+                <property key="labelStyle" type="enumeration" defaultValue="default">
+                    <caption>Label style</caption>
+                    <description>The colour of the labels when the display is Labels. It becomes the class label-default, label-primary and so on, which Atlas styles.</description>
+                    <enumerationValues>
+                        <enumerationValue key="default">Default</enumerationValue>
+                        <enumerationValue key="primary">Primary</enumerationValue>
+                        <enumerationValue key="success">Success</enumerationValue>
+                        <enumerationValue key="info">Info</enumerationValue>
+                        <enumerationValue key="warning">Warning</enumerationValue>
+                        <enumerationValue key="danger">Danger</enumerationValue>
+                    </enumerationValues>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Limits and texts">
+                <property key="maxItems" type="integer" defaultValue="0">
+                    <caption>Maximum items</caption>
+                    <description>How many captions are shown before the rest is replaced by the "more" text. 0 shows all of them.</description>
+                </property>
+                <property key="moreText" type="string" defaultValue="+{count} more">
+                    <caption>More text</caption>
+                    <description>The text that replaces the hidden captions. {count} is replaced by the number of hidden captions.</description>
+                </property>
+                <property key="emptyText" type="textTemplate" required="false">
+                    <caption>Empty text</caption>
+                    <description>The text shown when the row has no related objects. Leave it empty to show nothing.</description>
+                    <translations>
+                        <translation lang="en_US" />
+                    </translations>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Accessibility">
+            <propertyGroup caption="Accessibility">
+                <property key="ariaLabel" type="textTemplate" required="false">
+                    <caption>Aria label</caption>
+                    <description>The accessible name of the list when the display is Labels, for example the column title.</description>
+                    <translations>
+                        <translation lang="en_US" />
+                    </translations>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Advanced">
+            <propertyGroup caption="Diagnostics">
+                <property key="loaderWait" type="integer" defaultValue="1500">
+                    <caption>Loader wait (ms)</caption>
+                    <description>How long the widget waits for its loader to appear before it shows a configuration message and warns once in the browser console.</description>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+    </properties>
+</widget>

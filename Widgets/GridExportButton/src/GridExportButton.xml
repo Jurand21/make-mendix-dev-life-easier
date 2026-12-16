@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<widget id="fuzzy.gridexportbutton.GridExportButton" pluginWidget="true" needsEntityContext="false" offlineCapable="false" supportedPlatform="Web" xmlns="http://www.mendix.com/widget/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../node_modules/mendix/custom_widget.xsd">
+    <name>Grid Export Button</name>
+    <description>A button that exports the Data Grid 2 on the same page to CSV or a formatted Excel file. The file has what the grid shows: current filters, search, sort and visible columns.</description>
+    <studioProCategory>Buttons</studioProCategory>
+    <properties>
+        <propertyGroup caption="General">
+            <propertyGroup caption="Grid">
+                <property key="datagridName" type="string" required="true">
+                    <caption>Data grid name</caption>
+                    <description>The Name property (Properties &gt; Common &gt; Name) of the Data Grid 2 on this page, for example dgOrders.</description>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Button">
+                <property key="caption" type="textTemplate" required="false">
+                    <caption>Caption</caption>
+                    <description>The text on the button.</description>
+                    <translations>
+                        <translation lang="en_US">Export</translation>
+                    </translations>
+                </property>
+                <property key="format" type="enumeration" defaultValue="csv">
+                    <caption>Format</caption>
+                    <description>CSV is a plain text file. Excel is a formatted .xlsx file.</description>
+                    <enumerationValues>
+                        <enumerationValue key="csv">CSV</enumerationValue>
+                        <enumerationValue key="xlsx">Excel (xlsx)</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="buttonStyle" type="enumeration" defaultValue="default">
+                    <caption>Style</caption>
+                    <description>The Atlas button style.</description>
+                    <enumerationValues>
+                        <enumerationValue key="default">Default</enumerationValue>
+                        <enumerationValue key="primary">Primary</enumerationValue>
+                        <enumerationValue key="success">Success</enumerationValue>
+                        <enumerationValue key="info">Info</enumerationValue>
+                        <enumerationValue key="warning">Warning</enumerationValue>
+                        <enumerationValue key="danger">Danger</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="icon" type="icon" required="false">
+                    <caption>Icon</caption>
+                    <description>An optional icon shown before the caption.</description>
+                </property>
+                <property key="fileName" type="textTemplate" required="false">
+                    <caption>File name</caption>
+                    <description>The file name without extension. The extension is added for you.</description>
+                    <translations>
+                        <translation lang="en_US">export</translation>
+                    </translations>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Conditional visibility">
+                <systemProperty key="Visibility" />
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="CSV">
+            <propertyGroup caption="File">
+                <property key="separator" type="enumeration" defaultValue="semicolon">
+                    <caption>Separator</caption>
+                    <description>The character between fields. Semicolon opens correctly in Excel with a Polish or European regional setting.</description>
+                    <enumerationValues>
+                        <enumerationValue key="semicolon">Semicolon</enumerationValue>
+                        <enumerationValue key="comma">Comma</enumerationValue>
+                        <enumerationValue key="tab">Tab</enumerationValue>
+                        <enumerationValue key="pipe">Pipe</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="includeHeader" type="boolean" defaultValue="true">
+                    <caption>Include header</caption>
+                    <description>Write the column captions as the first line.</description>
+                </property>
+                <property key="encoding" type="enumeration" defaultValue="utf8bom">
+                    <caption>Encoding</caption>
+                    <description>UTF-8 with BOM is best for Excel. UTF-16 LE is written with a BOM.</description>
+                    <enumerationValues>
+                        <enumerationValue key="utf8bom">UTF-8 with BOM</enumerationValue>
+                        <enumerationValue key="utf8">UTF-8</enumerationValue>
+                        <enumerationValue key="utf16le">UTF-16 LE</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="quoteMode" type="enumeration" defaultValue="minimal">
+                    <caption>Quoting</caption>
+                    <description>Minimal quotes only fields that need it. All quotes every field.</description>
+                    <enumerationValues>
+                        <enumerationValue key="minimal">Minimal</enumerationValue>
+                        <enumerationValue key="all">All fields</enumerationValue>
+                    </enumerationValues>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Values">
+                <property key="csvDateFormat" type="string" required="false">
+                    <caption>Date format</caption>
+                    <description>A pattern such as dd.MM.yyyy or yyyy-MM-dd HH:mm. Leave empty for ISO dates.</description>
+                </property>
+                <property key="decimalSeparator" type="enumeration" defaultValue="auto">
+                    <caption>Decimal separator</caption>
+                    <description>Auto uses a comma with a semicolon or tab separator and a dot otherwise.</description>
+                    <enumerationValues>
+                        <enumerationValue key="auto">Auto</enumerationValue>
+                        <enumerationValue key="dot">Dot</enumerationValue>
+                        <enumerationValue key="comma">Comma</enumerationValue>
+                    </enumerationValues>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Excel">
+            <propertyGroup caption="Sheet">
+                <property key="sheetName" type="textTemplate" required="false">
+                    <caption>Sheet name</caption>
+                    <description>The name of the worksheet. Empty uses Sheet1.</description>
+                </property>
+                <property key="title" type="textTemplate" required="false">
+                    <caption>Title</caption>
+                    <description>An optional title row above the table.</description>
+                </property>
+                <property key="freezeHeader" type="boolean" defaultValue="true">
+                    <caption>Freeze header</caption>
+                    <description>Keep the header row visible while scrolling.</description>
+                </property>
+                <property key="autoFilter" type="boolean" defaultValue="true">
+                    <caption>Auto filter</caption>
+                    <description>Add filter buttons to the header row.</description>
+                </property>
+                <property key="zebraRows" type="boolean" defaultValue="true">
+                    <caption>Zebra rows</caption>
+                    <description>Shade every second row.</description>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Header">
+                <property key="boldHeader" type="boolean" defaultValue="true">
+                    <caption>Bold header</caption>
+                    <description>Show the header in bold.</description>
+                </property>
+                <property key="headerFillColor" type="string" defaultValue="1F4E78">
+                    <caption>Header colour</caption>
+                    <description>The header background as a six digit hex colour, for example 1F4E78.</description>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Columns and formats">
+                <property key="autoColumnWidth" type="boolean" defaultValue="true">
+                    <caption>Auto column width</caption>
+                    <description>Fit every column width to its content.</description>
+                </property>
+                <property key="minColumnWidth" type="integer" defaultValue="8">
+                    <caption>Minimum width</caption>
+                    <description>The smallest column width in characters.</description>
+                </property>
+                <property key="maxColumnWidth" type="integer" defaultValue="60">
+                    <caption>Maximum width</caption>
+                    <description>The largest column width in characters.</description>
+                </property>
+                <property key="xlsxDateFormat" type="string" required="false">
+                    <caption>Date format</caption>
+                    <description>An Excel date format such as dd.mm.yyyy. Leave empty to keep the grid format.</description>
+                </property>
+                <property key="numberFormat" type="string" required="false">
+                    <caption>Number format</caption>
+                    <description>An Excel number format such as #,##0.00. Leave empty to keep the grid format.</description>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Columns">
+            <propertyGroup caption="Selection">
+                <property key="includeColumns" type="string" required="false">
+                    <caption>Include columns</caption>
+                    <description>Comma separated column captions to export. Empty exports all columns.</description>
+                </property>
+                <property key="excludeColumns" type="string" required="false">
+                    <caption>Exclude columns</caption>
+                    <description>Comma separated column captions to leave out, for example Actions.</description>
+                </property>
+                <property key="maxRows" type="integer" defaultValue="0">
+                    <caption>Maximum rows</caption>
+                    <description>The largest number of data rows to export. 0 means no limit.</description>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Events">
+            <propertyGroup caption="Actions">
+                <property key="onSuccess" type="action" required="false">
+                    <caption>On success</caption>
+                    <description>Runs after the file was created.</description>
+                </property>
+                <property key="onError" type="action" required="false">
+                    <caption>On error</caption>
+                    <description>Runs when the export failed.</description>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Accessibility">
+            <propertyGroup caption="Labels">
+                <property key="ariaLabel" type="textTemplate" required="false">
+                    <caption>Aria label</caption>
+                    <description>An accessible name for the button. Empty uses the caption.</description>
+                </property>
+                <property key="busyText" type="textTemplate" required="false">
+                    <caption>Busy text</caption>
+                    <description>The text shown on the button while the export runs.</description>
+                    <translations>
+                        <translation lang="en_US">Exporting…</translation>
+                    </translations>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+    </properties>
+</widget>

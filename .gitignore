@@ -1,0 +1,36 @@
+# Only the published parts of this folder are tracked.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/Widgets/
+/Widgets/*
+!/Widgets/FuzzyComboBox/
+!/Widgets/RelatedList/
+!/Widgets/GridExportButton/
+!/Widgets/DataGridExport/
+!/TestApps/
+/TestApps/*
+!/TestApps/FuzzyComboBoxDemo/
+
+# Node / widget build output
+node_modules/
+coverage/
+dist/tmp/
+*.log
+.env
+.idea/
+.vscode/
+
+# Mendix app: generated, local or machine-specific files
+/TestApps/FuzzyComboBoxDemo/deployment/
+/TestApps/FuzzyComboBoxDemo/.mendix-cache/
+/TestApps/FuzzyComboBoxDemo/theme-cache/
+/TestApps/FuzzyComboBoxDemo/vendorlib/
+/TestApps/FuzzyComboBoxDemo/*.mpr.lock
+/TestApps/FuzzyComboBoxDemo/*.mpr.bak
+/TestApps/FuzzyComboBoxDemo/*.launch
+/TestApps/FuzzyComboBoxDemo/project-settings.user.json
+/TestApps/FuzzyComboBoxDemo/releases/
+/TestApps/FuzzyComboBoxDemo/packages/

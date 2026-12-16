@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<widget id="fuzzy.enhancedcombobox.EnhancedComboBox" pluginWidget="true" needsEntityContext="true" offlineCapable="true" supportedPlatform="Web" xmlns="http://www.mendix.com/widget/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../node_modules/mendix/custom_widget.xsd">
+    <name>Enhanced Combo Box</name>
+    <description>Single and multiple selection combo box with fuzzy search that tolerates typos, missing diacritics and abbreviations.</description>
+    <studioProCategory>Input elements</studioProCategory>
+    <properties>
+        <propertyGroup caption="General">
+            <propertyGroup caption="Data source">
+                <property key="source" type="enumeration" defaultValue="association">
+                    <caption>Source</caption>
+                    <description>Where the options come from: an association, an enumeration, a database data source, a Boolean attribute or a list of static values.</description>
+                    <enumerationValues>
+                        <enumerationValue key="association">Association</enumerationValue>
+                        <enumerationValue key="enumeration">Enumeration</enumerationValue>
+                        <enumerationValue key="database">Database</enumerationValue>
+                        <enumerationValue key="boolean">Boolean</enumerationValue>
+                        <enumerationValue key="static">Static</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="reference" type="association" required="false" onChange="onChangeAction" selectableObjects="optionsSource">
+                    <caption>Association</caption>
+                    <description>The reference or reference set that stores the selection. A reference set allows multiple selection.</description>
+                    <associationTypes>
+                        <associationType name="Reference" />
+                        <associationType name="ReferenceSet" />
+                    </associationTypes>
+                </property>
+                <property key="optionsSource" type="datasource" isList="true" required="false">
+                    <caption>Selectable objects</caption>
+                    <description>The objects the user can choose from. At most "Max loaded options" of them are ranked in the browser.</description>
+                </property>
+                <property key="itemSelection" type="selection" dataSource="optionsSource" onChange="onSelectionAction">
+                    <caption>Selection</caption>
+                    <description>Database source without a target attribute: the selection that is shared with widgets listening to it. A multi selection allows several objects.</description>
+                    <selectionTypes>
+                        <selectionType name="Single" />
+                        <selectionType name="Multi" />
+                    </selectionTypes>
+                </property>
+                <property key="enumAttribute" type="attribute" required="false" onChange="onChangeAction">
+                    <caption>Enumeration attribute</caption>
+                    <description>The enumeration attribute that stores the selected value.</description>
+                    <attributeTypes>
+                        <attributeType name="Enum" />
+                    </attributeTypes>
+                </property>
+                <property key="booleanAttribute" type="attribute" required="false" onChange="onChangeAction">
+                    <caption>Boolean attribute</caption>
+                    <description>The Boolean attribute that stores the selected value. The options are true and false, with the captions of the attribute.</description>
+                    <attributeTypes>
+                        <attributeType name="Boolean" />
+                    </attributeTypes>
+                </property>
+                <property key="staticAttribute" type="attribute" required="false" onChange="onChangeAction">
+                    <caption>Static values attribute</caption>
+                    <description>The attribute that stores the value of the selected static option.</description>
+                    <attributeTypes>
+                        <attributeType name="String" />
+                        <attributeType name="Enum" />
+                        <attributeType name="Integer" />
+                        <attributeType name="Long" />
+                        <attributeType name="Boolean" />
+                        <attributeType name="DateTime" />
+                        <attributeType name="Decimal" />
+                    </attributeTypes>
+                </property>
+                <property key="staticValues" type="object" isList="true" required="false">
+                    <caption>Static values</caption>
+                    <description>The options defined by hand. The value of the chosen option is written to the static values attribute.</description>
+                    <properties>
+                        <propertyGroup caption="Static value">
+                            <property key="staticValue" type="expression" required="false">
+                                <caption>Value</caption>
+                                <description>The value written to the attribute when this option is chosen. It must be unique in the list.</description>
+                                <returnType assignableTo="../staticAttribute" />
+                            </property>
+                            <property key="staticCaption" type="textTemplate">
+                                <caption>Caption</caption>
+                                <description>The text of this option. It is also the text that is searched.</description>
+                            </property>
+                            <property key="staticCustomContent" type="widgets" required="false">
+                                <caption>Custom content</caption>
+                                <description>Widgets shown for this option when custom content is turned on.</description>
+                            </property>
+                        </propertyGroup>
+                    </properties>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Caption">
+                <property key="captionType" type="enumeration" defaultValue="expression">
+                    <caption>Caption type</caption>
+                    <description>Use an attribute or an expression as the caption of each option.</description>
+                    <enumerationValues>
+                        <enumerationValue key="attribute">Attribute</enumerationValue>
+                        <enumerationValue key="expression">Expression</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="optionCaptionAttribute" type="attribute" dataSource="optionsSource" required="false">
+                    <caption>Caption attribute</caption>
+                    <description>The String attribute shown as the caption of each option. It is also searched on the server.</description>
+                    <attributeTypes>
+                        <attributeType name="String" />
+                    </attributeTypes>
+                </property>
+                <property key="optionCaption" type="expression" dataSource="optionsSource" required="false">
+                    <caption>Caption expression</caption>
+                    <description>The expression that gives the caption of each option.</description>
+                    <returnType type="String" />
+                </property>
+                <property key="customContentType" type="enumeration" defaultValue="no">
+                    <caption>Custom content</caption>
+                    <description>Yes: widgets in the list and in the selected value. List items only: widgets in the list, the selected value shows the caption. No: captions only. Matches are not highlighted in custom content.</description>
+                    <enumerationValues>
+                        <enumerationValue key="yes">Yes</enumerationValue>
+                        <enumerationValue key="listItem">List items only</enumerationValue>
+                        <enumerationValue key="no">No</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="customContent" type="widgets" dataSource="optionsSource" required="false">
+                    <caption>Custom content widgets</caption>
+                    <description>The widgets shown for each option. The caption is still used for searching and for multiple selection labels.</description>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Store value">
+                <property key="targetAttribute" type="attribute" required="false" onChange="onChangeAction">
+                    <caption>Target attribute</caption>
+                    <description>Database source: the attribute of the context object that stores the value of the selected object.</description>
+                    <attributeTypes>
+                        <attributeType name="String" />
+                        <attributeType name="Integer" />
+                        <attributeType name="Long" />
+                        <attributeType name="Enum" />
+                    </attributeTypes>
+                </property>
+                <property key="valueAttribute" type="attribute" dataSource="optionsSource" required="false">
+                    <caption>Value attribute</caption>
+                    <description>Database source: the attribute of the selectable object that is written to the target attribute.</description>
+                    <attributeTypes>
+                        <attributeType name="String" />
+                        <attributeType name="Integer" />
+                        <attributeType name="Long" />
+                        <attributeType name="Enum" />
+                    </attributeTypes>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="General">
+                <property key="placeholder" type="textTemplate" required="false">
+                    <caption>Placeholder</caption>
+                    <description>The text shown in the empty input.</description>
+                    <translations>
+                        <translation lang="en_US">Search...</translation>
+                    </translations>
+                </property>
+                <property key="noResultsText" type="textTemplate" required="false">
+                    <caption>No results text</caption>
+                    <description>The text shown in the list when no option matches.</description>
+                    <translations>
+                        <translation lang="en_US">No results</translation>
+                    </translations>
+                </property>
+                <property key="clearable" type="boolean" defaultValue="true">
+                    <caption>Clearable</caption>
+                    <description>Shows a button that clears the selection. It is never shown for Boolean values.</description>
+                </property>
+                <property key="showFooter" type="boolean" defaultValue="false">
+                    <caption>Show footer</caption>
+                    <description>Shows custom content below the list of options, for example an "Add new" button.</description>
+                </property>
+                <property key="menuFooterContent" type="widgets" required="false">
+                    <caption>Footer content</caption>
+                    <description>The widgets shown below the list. A click inside the footer closes the list.</description>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Multiple selection">
+                <property key="selectionMethod" type="enumeration" defaultValue="checkbox">
+                    <caption>Selection method</caption>
+                    <description>Only for reference sets and multi selections. Checkbox: every option has a checkbox and the list stays open. Row click: selected options leave the list and are shown as labels.</description>
+                    <enumerationValues>
+                        <enumerationValue key="checkbox">Checkbox</enumerationValue>
+                        <enumerationValue key="rowclick">Row click</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="selectedItemsStyle" type="enumeration" defaultValue="text">
+                    <caption>Show selected items as</caption>
+                    <description>Only for reference sets and multi selections. Text: the captions separated by commas in the input. Labels: one label with a remove button per selected object. Row click always uses labels.</description>
+                    <enumerationValues>
+                        <enumerationValue key="text">Text</enumerationValue>
+                        <enumerationValue key="boxes">Labels</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="selectAllButton" type="boolean" defaultValue="false">
+                    <caption>Show select all</caption>
+                    <description>Only for reference sets and multi selections. Shows a button above the options that selects every option matching the search. With checkbox selection it deselects them again.</description>
+                </property>
+                <property key="selectAllButtonCaption" type="textTemplate" required="false">
+                    <caption>Select all caption</caption>
+                    <description>The text of the select all button.</description>
+                    <translations>
+                        <translation lang="en_US">Select all</translation>
+                    </translations>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Label">
+                <systemProperty key="Label" />
+            </propertyGroup>
+            <propertyGroup caption="Conditional visibility">
+                <systemProperty key="Visibility" />
+            </propertyGroup>
+            <propertyGroup caption="Editability">
+                <systemProperty key="Editability" />
+                <property key="customEditability" type="enumeration" defaultValue="default">
+                    <caption>Editable</caption>
+                    <description>Database source without a target attribute: when the widget is editable. With a target attribute the editability of the target applies.</description>
+                    <enumerationValues>
+                        <enumerationValue key="default">Default</enumerationValue>
+                        <enumerationValue key="never">Never</enumerationValue>
+                        <enumerationValue key="conditionally">Conditionally</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="customEditabilityExpression" type="expression" defaultValue="false">
+                    <caption>Condition</caption>
+                    <description>The widget is editable only when this expression is true.</description>
+                    <returnType type="Boolean" />
+                </property>
+                <property key="readOnlyStyle" type="enumeration" defaultValue="text">
+                    <caption>Read-only style</caption>
+                    <description>How the value is shown when the widget is read-only.</description>
+                    <enumerationValues>
+                        <enumerationValue key="bordered">Control</enumerationValue>
+                        <enumerationValue key="text">Content only</enumerationValue>
+                    </enumerationValues>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Search">
+            <propertyGroup caption="Matching">
+                <property key="filterType" type="enumeration" defaultValue="fuzzy">
+                    <caption>Filter type</caption>
+                    <description>Fuzzy: ranks options and tolerates typos and abbreviations. Contains and Starts with: plain matching without regard to case and diacritics. None: a plain dropdown without typing.</description>
+                    <enumerationValues>
+                        <enumerationValue key="fuzzy">Fuzzy</enumerationValue>
+                        <enumerationValue key="contains">Contains</enumerationValue>
+                        <enumerationValue key="startsWith">Starts with</enumerationValue>
+                        <enumerationValue key="none">None</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="fuzziness" type="enumeration" defaultValue="normal">
+                    <caption>Fuzziness</caption>
+                    <description>Strict: exact and partial words only. Normal: also tolerates typos and abbreviations. Loose: tolerates more typos.</description>
+                    <enumerationValues>
+                        <enumerationValue key="strict">Strict</enumerationValue>
+                        <enumerationValue key="normal">Normal</enumerationValue>
+                        <enumerationValue key="loose">Loose</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="optionSearchText" type="expression" dataSource="optionsSource" required="false">
+                    <caption>Search text</caption>
+                    <description>Optional text that is searched instead of the caption, for example code and name. When empty, the caption is searched.</description>
+                    <returnType type="String" />
+                </property>
+                <property key="highlightMatches" type="boolean" defaultValue="true">
+                    <caption>Highlight matches</caption>
+                    <description>Highlights the matched characters in each caption. Custom content is never highlighted.</description>
+                </property>
+                <property key="maxResults" type="integer" defaultValue="50">
+                    <caption>Max results</caption>
+                    <description>The maximum number of options shown in the list.</description>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Server search">
+                <property key="searchAttributes" type="object" isList="true" required="false">
+                    <caption>Search attributes</caption>
+                    <description>The attributes searched on the server. Every word must match at least one attribute. When empty and the caption type is attribute, the caption attribute is used.</description>
+                    <properties>
+                        <propertyGroup caption="Search attribute">
+                            <property key="attribute" type="attribute" dataSource="../optionsSource" required="false">
+                                <caption>Attribute</caption>
+                                <description>The attribute that is searched on the server.</description>
+                                <attributeTypes>
+                                    <attributeType name="String" />
+                                </attributeTypes>
+                            </property>
+                        </propertyGroup>
+                    </properties>
+                </property>
+                <property key="serverTokenLength" type="integer" defaultValue="3">
+                    <caption>Server word length</caption>
+                    <description>The server search uses only the first N characters of each word, which tolerates typos and missing endings. 0 uses the whole word.</description>
+                </property>
+                <property key="diacriticVariants" type="boolean" defaultValue="true">
+                    <caption>Diacritic-tolerant server search</caption>
+                    <description>The server filter also tries accented spellings of the typed letters, at most 32 variants per word. When the server finds nothing, the search is retried once with the first 2 letters of each word.</description>
+                </property>
+                <property key="filterDebounce" type="integer" defaultValue="200">
+                    <caption>Search delay (ms)</caption>
+                    <description>The milliseconds to wait after the last keystroke before searching on the server or running the filter input action.</description>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Events">
+            <propertyGroup caption="Events">
+                <property key="onChangeAction" type="action" required="false">
+                    <caption>On change</caption>
+                    <description>Runs after the selection changes.</description>
+                </property>
+                <property key="onSelectionAction" type="action" required="false">
+                    <caption>On selection</caption>
+                    <description>Database source without a target attribute: runs when the selection changes.</description>
+                </property>
+                <property key="onEnterAction" type="action" required="false">
+                    <caption>On enter</caption>
+                    <description>Runs when the input gains focus.</description>
+                </property>
+                <property key="onLeaveAction" type="action" required="false">
+                    <caption>On leave</caption>
+                    <description>Runs when the input loses focus.</description>
+                </property>
+                <property key="onFilterInputAction" type="action" required="false">
+                    <caption>On filter input change</caption>
+                    <description>Runs after the typed text changes, after the search delay. The text is passed in the filter input variable.</description>
+                    <actionVariables>
+                        <actionVariable key="filterInput" caption="Filter input" type="String" />
+                    </actionVariables>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Accessibility">
+            <propertyGroup caption="Accessibility">
+                <property key="ariaRequired" type="expression" defaultValue="false">
+                    <caption>Required</caption>
+                    <description>Sets aria-required on the input.</description>
+                    <returnType type="Boolean" />
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Aria labels">
+                <property key="ariaLabel" type="textTemplate" required="false">
+                    <caption>Aria label</caption>
+                    <description>Sets aria-label on the input. Leave it empty when the widget label already names the input.</description>
+                </property>
+                <property key="clearButtonAriaLabel" type="textTemplate" required="false">
+                    <caption>Clear button label</caption>
+                    <description>The accessible name of the clear button.</description>
+                    <translations>
+                        <translation lang="en_US">Clear selection</translation>
+                    </translations>
+                </property>
+                <property key="removeValueAriaLabel" type="textTemplate" required="false">
+                    <caption>Remove value label</caption>
+                    <description>Multiple selection with labels: the accessible name of the remove button. The caption of the object is appended.</description>
+                    <translations>
+                        <translation lang="en_US">Remove value</translation>
+                    </translations>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Status messages">
+                <property key="a11ySelectedValue" type="textTemplate" required="false">
+                    <caption>Selected value text</caption>
+                    <description>The screen reader text announced before the selected value.</description>
+                    <translations>
+                        <translation lang="en_US">Selected value:</translation>
+                    </translations>
+                </property>
+                <property key="a11yOptionsAvailable" type="textTemplate" required="false">
+                    <caption>Options available text</caption>
+                    <description>The screen reader text announced before the number of options.</description>
+                    <translations>
+                        <translation lang="en_US">Number of options available:</translation>
+                    </translations>
+                </property>
+                <property key="a11yNoOptions" type="textTemplate" required="false">
+                    <caption>No options text</caption>
+                    <description>The screen reader text announced when the list is open and has no options.</description>
+                    <translations>
+                        <translation lang="en_US">No options available.</translation>
+                    </translations>
+                </property>
+                <property key="a11yNoOptionsSelected" type="textTemplate" required="false">
+                    <caption>No options selected text</caption>
+                    <description>Multiple selection: the screen reader text announced when nothing is selected.</description>
+                    <translations>
+                        <translation lang="en_US">No options selected.</translation>
+                    </translations>
+                </property>
+                <property key="a11yInstructions" type="textTemplate" required="false">
+                    <caption>Instructions text</caption>
+                    <description>The screen reader instructions announced when the list opens.</description>
+                    <translations>
+                        <translation lang="en_US">Use up and down arrow keys to navigate. Press Enter to select.</translation>
+                    </translations>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Advanced">
+            <propertyGroup caption="Performance">
+                <property key="loadingMode" type="enumeration" defaultValue="auto">
+                    <caption>Loading mode</caption>
+                    <description>Client: load up to "Max loaded options" and rank them in the browser. Server: search on the server, then rank the candidates in the browser. Auto: client when everything fits, otherwise server.</description>
+                    <enumerationValues>
+                        <enumerationValue key="auto">Auto</enumerationValue>
+                        <enumerationValue key="client">Client</enumerationValue>
+                        <enumerationValue key="server">Server</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="maxLoaded" type="integer" defaultValue="1000">
+                    <caption>Max loaded options</caption>
+                    <description>The maximum number of objects loaded from the data source and ranked in the browser.</description>
+                </property>
+                <property key="pageSize" type="integer" defaultValue="100">
+                    <caption>Server search page size</caption>
+                    <description>Server mode: the number of objects loaded when the list opens. Scrolling to the end of the list loads one more page.</description>
+                </property>
+                <property key="loadingType" type="enumeration" defaultValue="spinner">
+                    <caption>Loading type</caption>
+                    <description>What the list shows while options are loading: a spinner with the loading text, or at most 5 skeleton rows.</description>
+                    <enumerationValues>
+                        <enumerationValue key="spinner">Spinner</enumerationValue>
+                        <enumerationValue key="skeleton">Skeleton</enumerationValue>
+                    </enumerationValues>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Multiple selection">
+                <property key="selectedItemsSorting" type="enumeration" defaultValue="none">
+                    <caption>Sort selected items</caption>
+                    <description>Only for reference sets and multi selections. Caption: selected items are sorted alphabetically. Default: in the order of the association or selection.</description>
+                    <enumerationValues>
+                        <enumerationValue key="caption">Caption</enumerationValue>
+                        <enumerationValue key="none">Default</enumerationValue>
+                    </enumerationValues>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Texts">
+                <property key="loadingText" type="textTemplate" required="false">
+                    <caption>Loading text</caption>
+                    <description>The text shown in the list while the options are loading.</description>
+                    <translations>
+                        <translation lang="en_US">Loading...</translation>
+                    </translations>
+                </property>
+                <property key="moreResultsText" type="textTemplate" required="false">
+                    <caption>More results text</caption>
+                    <description>The hint below the list when the server has more matches than are shown. [count] is replaced by the number of rows shown.</description>
+                    <translations>
+                        <translation lang="en_US">Showing the best [count] matches. Keep typing to narrow down.</translation>
+                    </translations>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+    </properties>
+</widget>

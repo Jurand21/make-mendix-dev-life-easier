@@ -1,0 +1,13 @@
+{
+  "name": "mendix-gridexport",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Configurable CSV and formatted Excel export for Mendix Data Grid 2 (JavaScript actions).",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test \"test/*.test.mjs\"",
+    "sample": "node scripts/sample.mjs"
+  }
+}
