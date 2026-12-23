@@ -1,6 +1,10 @@
 # make-mendix-dev-life-easier
 
-Pluggable widgets and helpers that make everyday Mendix development easier. Built for Mendix 11 (React client) and tested with Studio Pro 11.12.6.
+Pluggable widgets and helpers that make everyday Mendix development easier. Built for Mendix 11 (React client) and tested with Studio Pro 11.12.6. 
+
+Project will be updated till en of 2028 ( or maybe longer if ai wont take our jobs ) 
+
+G' day legends.
 
 ## What is inside
 
