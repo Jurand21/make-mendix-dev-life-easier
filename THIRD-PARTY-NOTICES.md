@@ -17,4 +17,4 @@ The full license texts are in `dependencies.txt` inside each `.mpk`.
 
 ## In the documentation
 
-`Widgets/FuzzyComboBox/docs/research` quotes short parts of [mendix/web-widgets](https://github.com/mendix/web-widgets), Copyright Mendix Technology BV, Apache License 2.0. The widgets do not contain that code.
+The files in `Widgets/FuzzyComboBox/docs` compare the widget with the official Combo Box and may quote short parts of [mendix/web-widgets](https://github.com/mendix/web-widgets), Copyright Mendix Technology BV, Apache License 2.0. The widgets do not contain that code.

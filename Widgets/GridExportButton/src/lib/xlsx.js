@@ -1,12 +1,14 @@
 import { createZip } from "./zip.js";
 import { isEmptyCell, toStr } from "./util.js";
 
+// Limits of the Excel file format.
 const MAX_ROWS = 1048576;
 const MAX_COLS = 16384;
 const MAX_CELL_CHARS = 32767;
 const EPOCH_OFFSET_DAYS = 25569; // 1970-01-01 as Excel serial
 const MS_PER_DAY = 86400000;
 
+/** Makes text safe for XML and removes characters that XML does not allow. */
 export function xmlEscape(text) {
     return String(text)
         .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "")
@@ -16,6 +18,7 @@ export function xmlEscape(text) {
         .replace(/"/g, "&quot;");
 }
 
+/** Column number to letters: 0 = A, 25 = Z, 26 = AA. */
 export function colLetter(index) {
     let n = index + 1;
     let s = "";
@@ -27,6 +30,7 @@ export function colLetter(index) {
     return s;
 }
 
+/** Excel sheet names have at most 31 characters and no \ / ? * [ ] : characters. */
 export function sanitizeSheetName(name) {
     let s = toStr(name)
         .replace(/[\\/?*[\]:]/g, " ")
@@ -38,6 +42,7 @@ export function sanitizeSheetName(name) {
     return s;
 }
 
+/** Accepts 1F4E78, #1F4E78 or a short form such as #ABC. */
 export function parseHexColor(value, fallback) {
     const t = toStr(value).trim().replace(/^#/, "");
     if (t === "") return fallback;
@@ -53,6 +58,7 @@ export function parseHexColor(value, fallback) {
     );
 }
 
+/** How bright a color is, from 0 (black) to 1 (white). */
 function luminance(hex) {
     const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -158,6 +164,7 @@ class StyleBook {
     }
 }
 
+/** How many characters a number takes on the screen. Used for the column width. */
 function numberDisplayLength(v, fmt) {
     let decimals = null;
     let grouped = false;
@@ -175,6 +182,7 @@ function numberDisplayLength(v, fmt) {
     return s.length;
 }
 
+/** Excel stores a date as a number of days. */
 function excelSerial(date) {
     return Number((date.getTime() / MS_PER_DAY + EPOCH_OFFSET_DAYS).toFixed(9));
 }

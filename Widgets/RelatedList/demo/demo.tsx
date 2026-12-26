@@ -1,3 +1,4 @@
+// Demo page: the widget code with fake data, to try it in a browser without Mendix.
 import { ReactElement, useMemo, useReducer, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { LoaderController } from "../src/components/LoaderController";

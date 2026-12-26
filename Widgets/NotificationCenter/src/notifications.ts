@@ -3,6 +3,7 @@ import type { NotificationCenterContainerProps } from "../typings/NotificationCe
 
 export type Kind = "info" | "success" | "warning" | "error";
 
+/** One notification in a simple form, so the components do not need the Mendix API. */
 export interface Notice {
     id: string;
     title: string;
@@ -15,6 +16,7 @@ export interface Notice {
 
 export const MIN_REFRESH_SECONDS = 5;
 
+/** Unknown or empty types count as "info". */
 export function toKind(value: unknown): Kind {
     const text = String(value ?? "").toLowerCase();
     return text === "success" || text === "warning" || text === "error" ? text : "info";
@@ -52,6 +54,7 @@ export function badgeText(notices: Notice[], hasMore: boolean): string {
     return hasMore && unread === notices.length ? `${unread}+` : String(unread);
 }
 
+// Units with their length in seconds, the largest first.
 const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
     ["day", 86400],
     ["hour", 3600],
@@ -88,6 +91,7 @@ export function takeNew(key: string, notices: Notice[], max: number): Notice[] {
     return fresh.filter(n => !n.read).slice(0, max);
 }
 
+/** Test helper. */
 export function forgetKnown(): void {
     known.clear();
 }

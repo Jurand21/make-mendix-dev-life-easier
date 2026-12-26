@@ -1,6 +1,7 @@
 import { ReactElement } from "react";
 import type { Kind } from "../notifications";
 
+// SVG paths on a 24 x 24 grid.
 const PATHS: Record<Kind | "bell" | "close", string> = {
     bell: "M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 20a2 2 0 0 0 4 0",
     close: "M6 6l12 12M18 6L6 18",

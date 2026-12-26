@@ -2,6 +2,7 @@ import { ReactElement } from "react";
 import { RelatedListPreviewProps } from "../typings/RelatedListProps";
 import { RelatedListView } from "./components/RelatedListView";
 
+/** What Design mode shows: the real view with sample items. */
 export function preview(props: RelatedListPreviewProps): ReactElement {
     return (
         <RelatedListView

@@ -1,5 +1,6 @@
 import type { GridExportButtonPreviewProps } from "../typings/GridExportButtonProps";
 
+// Shapes that Studio Pro uses for the properties dialog and for error messages.
 export type Properties = PropertyGroup[];
 
 type PropertyGroup = {
@@ -31,6 +32,7 @@ export type Problem = {
     studioUrl?: string;
 };
 
+// Settings that belong to one file format only.
 const CSV_KEYS = ["separator", "includeHeader", "encoding", "quoteMode", "csvDateFormat", "decimalSeparator"];
 const XLSX_KEYS = [
     "sheetName",
@@ -65,6 +67,7 @@ function hideProperties(groups: Properties, keys: string[]): void {
     }
 }
 
+/** Shows only the settings of the chosen file format. Studio Pro calls this when the dialog changes. */
 export function getProperties(values: GridExportButtonPreviewProps, defaultProperties: Properties): Properties {
     if (values.format === "xlsx") {
         hideProperties(defaultProperties, CSV_KEYS);
@@ -79,6 +82,7 @@ export function getProperties(values: GridExportButtonPreviewProps, defaultPrope
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
+/** Finds wrong settings. Studio Pro shows them in the Errors pane. */
 export function check(values: GridExportButtonPreviewProps): Problem[] {
     const problems: Problem[] = [];
     if (!values.datagridName || values.datagridName.trim() === "") {
@@ -114,6 +118,7 @@ export function check(values: GridExportButtonPreviewProps): Problem[] {
             });
         }
     } else {
+        // The same character for decimals and fields would break the CSV file.
         const sep = { semicolon: ";", comma: ",", tab: "\t", pipe: "|" }[values.separator];
         const dec = { dot: ".", comma: "," }[values.decimalSeparator as "dot" | "comma"];
         if (dec && dec === sep) {

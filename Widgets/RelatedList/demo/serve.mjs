@@ -1,3 +1,4 @@
+// Small local web server for the demo. Set PORT to use another port.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join, normalize, sep } from "node:path";
@@ -20,6 +21,7 @@ createServer(async (req, res) => {
             rel += "index.html";
         }
         const file = normalize(join(root, rel));
+        // Never serve files outside the demo folder.
         if (file !== root && !file.startsWith(root + sep)) {
             res.writeHead(403).end("Forbidden");
             return;

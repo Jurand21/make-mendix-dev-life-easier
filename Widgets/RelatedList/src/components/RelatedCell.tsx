@@ -19,6 +19,7 @@ export function resolveRowKey(props: Pick<RelatedListContainerProps, "rowObject"
     return undefined;
 }
 
+/** Connects one grid row to the store and draws its items. */
 export function RelatedCell(props: RelatedListContainerProps): ReactElement {
     const name = props.loaderName.trim() || "default";
     const store = useMemo(() => getStore(name), [name]);

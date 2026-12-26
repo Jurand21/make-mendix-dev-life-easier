@@ -2,6 +2,7 @@ import type { GridExportButtonContainerProps } from "../typings/GridExportButton
 import { exportGridToCsv } from "./lib/action-csv";
 import { exportGridToExcel } from "./lib/action-xlsx";
 
+// Widget option names on the left, export library values on the right.
 const ENCODINGS = { utf8bom: "utf-8-bom", utf8: "utf-8", utf16le: "utf-16le" } as const;
 const DECIMALS = { auto: "", dot: ".", comma: "," } as const;
 

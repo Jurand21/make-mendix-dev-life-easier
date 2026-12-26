@@ -42,6 +42,7 @@ export function typeMismatchMessage(valueType: string, kind: TargetKind): string
     return `Enhanced Combo Box: value attribute type ${valueType} cannot be stored in target attribute type ${TARGET_LABEL[kind]}.`;
 }
 
+/** The value as text, so values of different types can be compared. */
 export function valueKey(value: unknown): string | undefined {
     return value === undefined || value === null ? undefined : String(value);
 }

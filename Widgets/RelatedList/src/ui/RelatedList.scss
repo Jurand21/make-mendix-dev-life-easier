@@ -2,6 +2,7 @@
     display: inline;
     max-width: 100%;
 
+    // Items as labels
     &--labels {
         display: flex;
         flex-wrap: wrap;
@@ -24,6 +25,7 @@
         font-size: 0.9em;
     }
 
+    // A clickable item: a button that looks like a link
     &__link {
         padding: 0;
         border: 0;
@@ -39,6 +41,7 @@
         width: 100%;
     }
 
+    // Grey bar while the data is loading
     &__skeleton {
         display: inline-block;
         width: 60%;
@@ -71,6 +74,7 @@
     }
 }
 
+// No animation for users who turned it off in their system.
 @media (prefers-reduced-motion: reduce) {
     .related-list__skeleton {
         animation: none;

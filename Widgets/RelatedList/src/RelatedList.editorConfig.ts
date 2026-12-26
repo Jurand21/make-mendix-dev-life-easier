@@ -1,5 +1,6 @@
 import { RelatedListPreviewProps } from "../typings/RelatedListProps";
 
+// Shapes that Studio Pro uses for the properties dialog, the error messages and the preview.
 export type Platform = "web" | "desktop";
 
 export type Properties = PropertyGroup[];
@@ -59,6 +60,7 @@ type TextProps = BaseProps & {
 
 export type PreviewProps = ContainerProps | TextProps;
 
+/** Removes the properties with these keys from the dialog. */
 function hideProperties(groups: Properties, keys: string[]): void {
     const visit = (group: PropertyGroup): void => {
         if (group.properties) {
@@ -69,6 +71,7 @@ function hideProperties(groups: Properties, keys: string[]): void {
     groups.forEach(visit);
 }
 
+/** Hides the settings that do nothing with the current choices. */
 export function getProperties(values: RelatedListPreviewProps, defaultProperties: Properties): Properties {
     if (values.display === "labels") {
         hideProperties(defaultProperties, ["separator"]);
@@ -81,6 +84,7 @@ export function getProperties(values: RelatedListPreviewProps, defaultProperties
     return defaultProperties;
 }
 
+/** Finds wrong settings. Studio Pro shows them in the Errors pane. */
 export function check(values: RelatedListPreviewProps): Problem[] {
     const problems: Problem[] = [];
     if (!values.loaderName || values.loaderName.trim() === "") {
@@ -115,6 +119,7 @@ export function check(values: RelatedListPreviewProps): Problem[] {
     return problems;
 }
 
+// Sample items: there is no real data in the page editor.
 const SAMPLE = ["Item one", "Item two", "Item three"];
 
 export function previewText(values: RelatedListPreviewProps): string {
@@ -124,6 +129,7 @@ export function previewText(values: RelatedListPreviewProps): string {
     return SAMPLE.join(values.separator);
 }
 
+/** What Structure mode shows. */
 export function getPreview(values: RelatedListPreviewProps): PreviewProps {
     return {
         type: "Container",

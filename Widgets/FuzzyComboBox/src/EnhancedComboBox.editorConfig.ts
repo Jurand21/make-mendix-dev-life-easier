@@ -59,6 +59,7 @@ type TextProps = BaseProps & {
 
 export type PreviewProps = ContainerProps | TextProps;
 
+/** Removes the properties with these keys from the dialog, also in nested groups. */
 function hideProperties(groups: Properties, keys: string[]): void {
     const visit = (group: PropertyGroup): void => {
         if (group.properties) {
@@ -115,6 +116,7 @@ const LIST_KEYS = [
 /** Server search settings: they apply to list sources in server or auto mode, and never to filter type None. */
 const SERVER_SEARCH_KEYS = ["searchAttributes", "serverTokenLength", "diacriticVariants", "moreResultsText"];
 
+/** Hides the settings that do nothing with the current choices. */
 export function getProperties(values: EnhancedComboBoxPreviewProps, defaultProperties: Properties): Properties {
     const hide = new Set<string>();
     const add = (...keys: string[]): void => keys.forEach(k => hide.add(k));
@@ -210,6 +212,7 @@ function finishCommon(values: EnhancedComboBoxPreviewProps, defaultProperties: P
     return defaultProperties;
 }
 
+/** Finds missing or wrong settings. Studio Pro shows them in the Errors pane. */
 export function check(values: EnhancedComboBoxPreviewProps): Problem[] {
     const errors: Problem[] = [];
     const filterType = values.filterType ?? "fuzzy";
@@ -370,6 +373,7 @@ export function previewInfo(values: EnhancedComboBoxPreviewProps): string | unde
     return undefined;
 }
 
+/** What Structure mode shows. */
 export function getPreview(values: EnhancedComboBoxPreviewProps): PreviewProps {
     const placeholder = values.placeholder?.trim() || "Search...";
     const info = previewInfo(values);

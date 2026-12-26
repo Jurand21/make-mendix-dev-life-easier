@@ -1,3 +1,4 @@
+// Builds the browser demo into demo/dist. It runs without Mendix.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

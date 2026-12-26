@@ -9,6 +9,7 @@ import { usePolling } from "./components/usePolling";
 import { badgeText, Notice, takeNew, toNotices } from "./notifications";
 import "./ui/NotificationCenter.scss";
 
+/** The widget: a bell with a badge, a list that opens on click, and pop-ups for new notifications. */
 export function NotificationCenter(props: NotificationCenterContainerProps): ReactElement {
     const { notifications, titleAttribute, messageAttribute, typeAttribute, readAttribute, dateAttribute } = props;
     const [open, setOpen] = useState(false);
@@ -51,6 +52,7 @@ export function NotificationCenter(props: NotificationCenterContainerProps): Rea
         [loaded.items, titleAttribute, messageAttribute, typeAttribute, readAttribute, dateAttribute]
     );
 
+    // Show a pop-up for every notification that is new since the last load.
     useEffect(() => {
         if (status !== "available" || !loaded.items) {
             return;
@@ -63,6 +65,7 @@ export function NotificationCenter(props: NotificationCenterContainerProps): Rea
         }
     }, [status, loaded.items, notices, props.name, props.showToasts, maxToasts]);
 
+    // Ask the server for new data, but not while the last request is still running.
     usePolling(props.refreshSeconds, () => {
         if (notifications.status !== "loading") {
             notifications.reload();
@@ -77,6 +80,7 @@ export function NotificationCenter(props: NotificationCenterContainerProps): Rea
     }, []);
     const closeToast = (id: string): void => setToasts(old => old.filter(t => t.id !== id));
 
+    // A click in the list or on a pop-up runs the action of that notification.
     const onItem = (notice: Notice): void => {
         closeToast(notice.id);
         const action = notice.item && props.onItemClick?.get(notice.item);

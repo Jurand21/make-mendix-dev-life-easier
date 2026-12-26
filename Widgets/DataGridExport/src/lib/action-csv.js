@@ -6,6 +6,7 @@ import { sanitizeFileName, toBool, toStr } from "./util.js";
 /** Core of the Export_Grid_To_CSV JavaScript action. Returns true on success, false when the grid export was cancelled. */
 export async function exportGridToCsv(p, deps = {}) {
     requireName(p.datagridName, "datagridName");
+    // Check the settings first, so a wrong one fails before the grid is read.
     const separator = resolveSeparator(p.separator);
     const decimalSeparator = resolveDecimalSeparator(p.decimalSeparator, separator);
     const quoteMode = resolveQuoteMode(p.quoteMode);

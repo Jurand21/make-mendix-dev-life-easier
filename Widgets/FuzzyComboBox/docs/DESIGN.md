@@ -1,12 +1,10 @@
-﻿# Enhanced Combo Box: design
+# Enhanced Combo Box: design
 
-Pluggable web widget for **Mendix 11 with the React client only** (exact minimum 11.x confirmed in Studio Pro; the folder installed tools 11.16.1 and `mendix` typings 11.17) (no Dojo, no Mendix 10 support).
-Every API choice below must be checked against the Studio Pro 11 Pluggable Widgets API docs
-(https://docs.mendix.com/apidocs-mxsdk/apidocs/pluggable-widgets-property-types/ and the Client APIs pages)
-and the `mendix` 11.x typings in `node_modules/mendix/index.d.ts`. Verified so far: `association` property
-with `selectableObjects` (required), `onChange`, `<associationTypes>` → client receives `ReferenceValue`
-(`ModifiableValue<ObjectItem>`); `ListValue.setLimit`; `EditableValue.universe` and `formatter`. A single-select combo box whose search
-tolerates typos, missing diacritics and abbreviations ("lodz" finds "Łódź", "warszwa" finds "Warszawa",
+Pluggable web widget for **Mendix 11 with the React client only** (no Dojo, no Mendix 10 support).
+The association property uses `selectableObjects` and `<associationTypes>`, so the client gets a `ReferenceValue`
+(`ModifiableValue<ObjectItem>`). API docs: https://docs.mendix.com/apidocs-mxsdk/apidocs/pluggable-widgets/
+
+The search tolerates typos, missing diacritics and abbreviations ("lodz" finds "Łódź", "warszwa" finds "Warszawa",
 "kra sp" finds "Kraków Sp. z o.o."). Matching runs in the browser over the loaded options.
 
 Answers Mendix Idea Portal idea 4531 "Add fuzzy search (approximate string matching) to the combo box and
@@ -15,16 +13,14 @@ filter widgets" (41 votes, open).
 ## Scope v1
 
 - Sources: **association (Reference)** with a selectable-objects data source, and **enumeration attribute**.
-- Single select only. (Reference sets and multi-select were added in phase 2, see below.)
+- Single select only. (Reference sets and multi-select were added later, see "Multiple selection" below.)
 - Client-side fuzzy ranking over at most `maxLoaded` options (default 1000). Documented limitation:
   Mendix data sources can only filter server-side with contains/starts-with, so very large lists are
   out of scope.
 
 ## Toolchain
 
-Same as `Widgets/DynamicDataGrid2/dynamicDataGrid2`: `@mendix/pluggable-widgets-tools` ^11.6 (11.8.1
-installed there, `mendix` typings 11.10), React 19, TypeScript. `package.xml` / marketplace metadata must
-state the minimum Studio Pro 11.x version once it is confirmed in Studio Pro, jest + @testing-library/react (bundled with the tools).
+`@mendix/pluggable-widgets-tools` 11, React 19 and TypeScript. Tests use jest and @testing-library/react (bundled with the tools).
 Run tests with `pluggable-widgets-tools test:unit:web`.
 
 - Widget name `EnhancedComboBox`, npm package `enhancedcombobox`, `packagePath` `mxdevease`.
@@ -100,9 +96,9 @@ System properties: `Label`, `Visibility`, `Editability`, in the General tab grou
 
 Text rule: every `<caption>`, `<description>` and translation is one line. The `*.xml` override in `prettier.config.js` (`printWidth: 10000`) stops Prettier from wrapping them, because Studio Pro shows every line break and indentation. A test checks the source XML (and `dist/tmp/widgets/EnhancedComboBox.xml` when it exists).
 
-## Phase 1 (v2): database source and server search
+## Database source and server search
 
-Spec: `docs/SPEC-v2.md`. Code:
+Code:
 - `src/data/buildFilter.ts`: pure filter-tree builders (`and(or(contains...))`, lookup `equals`); the Mendix builders are injected, so tests and the demo use fakes.
 - `src/data/useServerSearch.ts`: `planLoad` (pure: which filter and limit the datasource should have), and the hook that applies it in effects only, debounces the query, pages, and decides auto mode once. The applied filter is tracked by a string key, never by object identity.
 - `src/data/valueTypes.ts`: target kind detection (`EditableValue` has no `type`: `universe` means Enum, `formatter.type === "number"` means Integer/Long) and the type-pair rules.
@@ -111,9 +107,9 @@ Spec: `docs/SPEC-v2.md`. Code:
 
 Datasource rules: read-only loads nothing; closed list, database: lookup (`limit 1`) only when the value's caption is not cached, else `limit 0`; open: client/pending `maxLoaded` without filter, server `pageSize` without text or `maxLoaded` with the server filter. The XML object list `searchAttributes` uses `dataSource="../optionsSource"` for its child attribute.
 
-## Phase 3 and 4 (v2): sources, custom content, filter types
+## Sources, custom content, filter types
 
-Spec: `docs/SPEC-v2.md` (phases 3 and 4, with the differences). Code:
+Code:
 - `EnhancedComboBox.xml`: `source` also `boolean` and `static`; `booleanAttribute`, `staticAttribute`, object list `staticValues` (`staticValue` with `<returnType assignableTo="../staticAttribute" />`, `staticCaption`, `staticCustomContent`); `customContentType` and `customContent` (`dataSource="optionsSource"`); `filterType`; `onFilterInputAction` with `<actionVariable key="filterInput" type="String">`; `loadingType`; `a11yNoOptions`. New properties are not `required`, so old instances stay valid; `check()` reports what is missing.
 - `src/data/staticValues.ts`: `staticKey` (typed key: Date by time stamp, Big by `toString()`), `buildStaticOptions` (ids `static:<key>`, `#n` only for a repeated value, rows without a value skipped), `staticSelectedId`. The container derives the selected option from the attribute on every render (no stored id), which is why an external clear works.
 - `src/fuzzy/plainMatch.ts` and `rankPlain` in `rank.ts`: the Contains and Starts with matching (normalised, whole query, original order, one range for highlighting). `buildFilter.ts` has `firstTokenStartsWith` (server `startsWith` for the first word, optional builder), `planLoad` has `filterType` in its key, and `useServerSearch` does not need a search attribute for filter type None.
@@ -122,9 +118,9 @@ Spec: `docs/SPEC-v2.md` (phases 3 and 4, with the differences). Code:
 - `EnhancedComboBox.editorConfig.ts`: one `hide` set computed from source, custom content type and filter type; `hideProperties` also walks the rows of object lists (`objects[].properties`) so `staticCustomContent` can be hidden; `check()` covers boolean, static (attribute, empty list, empty and duplicate values, empty captions, missing custom content) and custom content widgets; `getPreview` shows a second grey line for the Boolean and static sources.
 - `ui/EnhancedComboBox.scss`: classes for the new elements and the Atlas design property classes (README, "Design properties").
 
-## Phase 2 (v2): multiple selection
+## Multiple selection
 
-Spec: `docs/SPEC-v2.md` (phase 2, with the differences). Code:
+Code:
 - `EnhancedComboBox.xml`: `reference` also takes `ReferenceSet`, `itemSelection` also `Multi`; new group "Multiple selection" (`selectionMethod`, `selectedItemsStyle`, `selectAllButton`, `selectAllButtonCaption`, `selectedItemsSorting`) and two Accessibility texts (`removeValueAriaLabel`, `a11yNoOptionsSelected`). The generated `typings/EnhancedComboBoxProps.d.ts` therefore has `ReferenceValue | ReferenceSetValue` and `SelectionSingleValue | SelectionMultiValue`.
 - `EnhancedComboBox.tsx`: `multi` is derived from `reference.type === "ReferenceSet"` or `itemSelection.type === "Multi"` (a Multi selection ignores target/value). `selectedObjects` (reference set value or `selection`) become `selectedItems` (id + caption, evaluated with `captionOf`, also for objects outside the loaded rows). `onSelectionChange(ids)` resolves ids from the loaded rows plus the current selection (so unloaded selected objects survive) and writes `reference.setValue(ObjectItem[])` or `itemSelection.setSelection(ObjectItem[])`. The single paths use `singleReference` / `singleSelection` and are unchanged.
 - `EnhancedComboBoxUI.tsx`: new optional props `multiple`, `selectedItems`, `onSelectionChange`, `selectionMethod`, `selectedItemsStyle`, `selectAllButton`, `selectAllButtonCaption`, `selectedItemsSorting`, `removeValueAriaLabel`, `a11yNoOptionsSelected`. In multi mode the UI owns no selection state: it computes the next id list and calls `onSelectionChange`. Row click ranks only the unselected options (selected ones leave the list); select all uses the full ranked list (`matchedIds`, not capped by `maxResults`). Labels are `span.enhanced-combobox__chip` with a `button.enhanced-combobox__chip-remove`; the option checkbox is the decorative `span.enhanced-combobox__checkbox` (`aria-hidden`), the state is carried by `aria-selected` on the `role="option"` and `aria-multiselectable` on the listbox.
@@ -248,7 +244,7 @@ the input, `max-height: 320px; overflow-y: auto`, z-index 1000. Uses Atlas CSS v
   staying open, row click hides selected, Enter/Space semantics, labels with remove buttons and Backspace, select
   all over filtered rows beyond `maxResults`, sorting, live region texts, read-only rendering. Container tests: reference
   set and database Multi writes (unloaded selected objects kept), single `Reference` unchanged. `editorConfig` tests:
-  visibility and `check()`. Phases 3 and 4: `plainMatch`, `staticValues`, filter type plan and hook tests, UI tests for custom content, filter types (including the keyboard for None), skeleton and `a11yNoOptions`, container tests for the Boolean and static sources (external clear, Decimal, DateTime, custom content), server `startsWith`, the filter input action with fake timers, editorConfig tests for the new sources (also the rows of the object list), and an XML test that parses `src/EnhancedComboBox.xml`, compares tabs/groups/keys with `docs/PROPERTIES-LAYOUT.md` and asserts one-line texts.
+  visibility and `check()`. Also covered: `plainMatch`, `staticValues`, filter type plan and hook tests, UI tests for custom content, filter types (including the keyboard for None), skeleton and `a11yNoOptions`, container tests for the Boolean and static sources (external clear, Decimal, DateTime, custom content), server `startsWith`, the filter input action with fake timers, editorConfig tests for the new sources (also the rows of the object list), and an XML test that parses `src/EnhancedComboBox.xml`, compares tabs/groups/keys with `docs/PROPERTIES-LAYOUT.md` and asserts one-line texts.
 
 ## Demo (`demo/`)
 

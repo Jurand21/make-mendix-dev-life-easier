@@ -10,6 +10,7 @@ export interface BellProps {
     onClick?: () => void;
 }
 
+/** The bell button. An empty badge text hides the badge. */
 export function Bell({ badge, label, open, tabIndex, buttonRef, onClick }: BellProps): ReactElement {
     return (
         <button

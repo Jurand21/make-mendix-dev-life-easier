@@ -20,6 +20,7 @@ export interface PanelProps {
     onClose: (returnFocus: boolean) => void;
 }
 
+// All sizes are in pixels.
 const GAP = 8;
 const MIN_WIDTH = 200;
 const MIN_SPACE = 240;
@@ -61,6 +62,7 @@ export function Panel(props: PanelProps): ReactElement {
     const [style, setStyle] = useState<CSSProperties>({ visibility: "hidden" });
     const [openedAt] = useState(() => Date.now());
 
+    // Keep the list next to the bell when the page scrolls or changes size.
     useLayoutEffect(() => {
         const place = (): void => {
             if (anchor.current) {
@@ -83,6 +85,7 @@ export function Panel(props: PanelProps): ReactElement {
         setListHeight(heightOfRows(list.current, visibleItems));
     }, [notices, visibleItems, style.width]);
 
+    // Move the focus into the list once it is visible.
     const placed = style.visibility !== "hidden";
     useEffect(() => {
         if (placed) {
@@ -90,6 +93,7 @@ export function Panel(props: PanelProps): ReactElement {
         }
     }, [placed]);
 
+    // A click or focus outside the list closes it, and so does Escape.
     useEffect(() => {
         const outside = (target: EventTarget | null): boolean =>
             target instanceof Node && !panel.current?.contains(target) && !anchor.current?.contains(target);

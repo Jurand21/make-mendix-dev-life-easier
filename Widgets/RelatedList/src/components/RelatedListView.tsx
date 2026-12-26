@@ -23,6 +23,7 @@ export interface RelatedListViewProps {
     onItemClick?: (itemId: string) => void;
 }
 
+/** Splits the items into the ones to show and the number of hidden ones. */
 export function splitItems(
     items: readonly RelatedItem[],
     maxItems: number
@@ -37,6 +38,7 @@ export function formatMore(moreText: string, hidden: number): string {
     return moreText.split("{count}").join(String(hidden));
 }
 
+/** Only draws the state it gets: loading, error or the items as text or labels. */
 export function RelatedListView(props: RelatedListViewProps): ReactElement {
     const { state, display, separator, labelStyle, maxItems, moreText, emptyText, ariaLabel, className, onItemClick } =
         props;

@@ -1,3 +1,4 @@
+// Demo page: the widget code with fake data, to try it in a browser without Mendix.
 import { ReactElement, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ComboOption, EnhancedComboBoxUI, UIFilterType } from "../src/components/EnhancedComboBoxUI";

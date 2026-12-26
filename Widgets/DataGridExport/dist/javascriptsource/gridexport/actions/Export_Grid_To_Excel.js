@@ -14,20 +14,24 @@ import { Big } from "big.js";
 
 /** Cell model produced by the Data Grid 2 export request (SheetJS-like): t = s|n|b|d, v = value, z = Excel format. */
 
+/** Whole number from a number, a text or a Mendix Big. */
 function toInt(value, fallback = 0) {
     if (value === null || value === undefined || value === "") return fallback;
     const n = typeof value === "object" && typeof value.toNumber === "function" ? value.toNumber() : Number(value);
     return Number.isFinite(n) ? Math.trunc(n) : fallback;
 }
 
+/** Boolean, or the fallback when there is no value. */
 function toBool(value, fallback = false) {
     return value === null || value === undefined ? fallback : Boolean(value);
 }
 
+/** Text, or an empty text when there is no value. */
 function toStr(value) {
     return value === null || value === undefined ? "" : String(value);
 }
 
+/** True for a missing cell, a missing value and an empty text. */
 function isEmptyCell(cell) {
     if (!cell) return true;
     if (cell.v === null || cell.v === undefined) return true;
@@ -219,6 +223,7 @@ function downloadBytes(bytes, fileName, mimeType, env = globalThis) {
     a.style.display = "none";
     doc.body.appendChild(a);
     a.click();
+    // Clean up later: the browser needs the link for a moment to start the download.
     const timer = setTimeout(() => {
         if (a.parentNode) a.parentNode.removeChild(a);
         env.URL.revokeObjectURL(url);
@@ -231,6 +236,7 @@ function downloadBytes(bytes, fileName, mimeType, env = globalThis) {
 
 let crcTable = null;
 
+/** The checksum that the ZIP format needs for every file. */
 function crc32(bytes) {
     if (!crcTable) {
         crcTable = new Uint32Array(256);
@@ -245,6 +251,7 @@ function crc32(bytes) {
     return (crc ^ 0xffffffff) >>> 0;
 }
 
+/** ZIP files store the date and time in the old MS-DOS format. It starts in 1980. */
 function dosDateTime(d) {
     const year = Math.max(1980, d.getUTCFullYear());
     const time = (d.getUTCHours() << 11) | (d.getUTCMinutes() << 5) | (d.getUTCSeconds() >> 1);
@@ -322,12 +329,14 @@ function createZip(files, when = new Date()) {
 }
 
 // ---- xlsx ----
+// Limits of the Excel file format.
 const MAX_ROWS = 1048576;
 const MAX_COLS = 16384;
 const MAX_CELL_CHARS = 32767;
 const EPOCH_OFFSET_DAYS = 25569; // 1970-01-01 as Excel serial
 const MS_PER_DAY = 86400000;
 
+/** Makes text safe for XML and removes characters that XML does not allow. */
 function xmlEscape(text) {
     return String(text)
         .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "")
@@ -337,6 +346,7 @@ function xmlEscape(text) {
         .replace(/"/g, "&quot;");
 }
 
+/** Column number to letters: 0 = A, 25 = Z, 26 = AA. */
 function colLetter(index) {
     let n = index + 1;
     let s = "";
@@ -348,6 +358,7 @@ function colLetter(index) {
     return s;
 }
 
+/** Excel sheet names have at most 31 characters and no \ / ? * [ ] : characters. */
 function sanitizeSheetName(name) {
     let s = toStr(name)
         .replace(/[\\/?*[\]:]/g, " ")
@@ -359,6 +370,7 @@ function sanitizeSheetName(name) {
     return s;
 }
 
+/** Accepts 1F4E78, #1F4E78 or a short form such as #ABC. */
 function parseHexColor(value, fallback) {
     const t = toStr(value).trim().replace(/^#/, "");
     if (t === "") return fallback;
@@ -374,6 +386,7 @@ function parseHexColor(value, fallback) {
     );
 }
 
+/** How bright a color is, from 0 (black) to 1 (white). */
 function luminance(hex) {
     const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -479,6 +492,7 @@ class StyleBook {
     }
 }
 
+/** How many characters a number takes on the screen. Used for the column width. */
 function numberDisplayLength(v, fmt) {
     let decimals = null;
     let grouped = false;
@@ -496,6 +510,7 @@ function numberDisplayLength(v, fmt) {
     return s.length;
 }
 
+/** Excel stores a date as a number of days. */
 function excelSerial(date) {
     return Number((date.getTime() / MS_PER_DAY + EPOCH_OFFSET_DAYS).toFixed(9));
 }
@@ -802,10 +817,12 @@ function buildXlsx(table, options = {}) {
 }
 
 // ---- action-common ----
+/** Stops with a clear message when a required parameter is empty. */
 function requireName(value, what) {
     if (toStr(value).trim() === "") throw new Error(`GridExport: parameter ${what} is empty.`);
 }
 
+/** Reads the grid and keeps the wanted columns. Returns null when the user cancelled. Tests pass fakes in deps. */
 async function loadTable(p, deps) {
     const maxRows = Math.max(0, toInt(p.maxRows, 0));
     const collect = deps.collectGridData || collectGridData;

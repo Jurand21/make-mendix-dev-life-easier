@@ -2,6 +2,7 @@ import { ReactElement } from "react";
 import { EnhancedComboBoxPreviewProps } from "../typings/EnhancedComboBoxProps";
 import { previewInfo } from "./EnhancedComboBox.editorConfig";
 
+/** What Design mode shows: a disabled input, an info line and the footer drop zone. */
 export function preview(props: EnhancedComboBoxPreviewProps): ReactElement {
     const Footer = props.menuFooterContent?.renderer;
     const info = previewInfo(props);

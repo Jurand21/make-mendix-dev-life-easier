@@ -15,6 +15,7 @@ export interface ToastsProps {
 
 type ToastProps = Omit<ToastsProps, "toasts" | "position" | "offset"> & { notice: Notice };
 
+/** One pop-up. It closes by itself after the given seconds (0 = it stays). */
 function Toast({ notice, seconds, closeText, onItem, onClose }: ToastProps): ReactElement {
     const [hold, setHold] = useState(false);
     const close = useRef(onClose);

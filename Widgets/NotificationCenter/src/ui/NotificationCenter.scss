@@ -14,6 +14,7 @@
     stroke-linejoin: round;
 }
 
+// The bell and its badge
 .mde-notif-bell {
     position: relative;
     display: inline-flex;
@@ -64,6 +65,7 @@
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
 }
 
+// The list that opens from the bell
 .mde-notif-panel {
     position: fixed;
     z-index: 1040;
@@ -119,6 +121,7 @@
     }
 }
 
+// One notification, in the list and in a pop-up
 .mde-notif-item {
     display: flex;
     gap: 12px;
@@ -183,6 +186,7 @@
     background: var(--mde-info);
 }
 
+// Text for screen readers only
 .mde-notif-sr {
     position: absolute;
     width: 1px;
@@ -192,6 +196,7 @@
     white-space: nowrap;
 }
 
+// Pop-ups and their place on the screen
 .mde-notif-toasts {
     position: fixed;
     z-index: 1100;

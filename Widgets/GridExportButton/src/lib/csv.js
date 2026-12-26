@@ -27,6 +27,7 @@ export function formatDate(date, pattern) {
     return pattern.replace(TOKENS, tok => (tok[0] === "'" ? tok.slice(1, -1) : parts[tok]));
 }
 
+/** True when the cell has a time part, or its format shows hours or seconds. */
 function dateHasTime(cell) {
     const d = cell.v;
     if (d.getUTCHours() || d.getUTCMinutes() || d.getUTCSeconds() || d.getUTCMilliseconds()) return true;
@@ -42,6 +43,7 @@ export function neutralizeFormula(text) {
     return text;
 }
 
+/** Turns one grid cell into plain text. */
 export function formatCsvValue(cell, o) {
     if (isEmptyCell(cell)) return "";
     switch (cell.t) {
@@ -63,6 +65,7 @@ export function formatCsvValue(cell, o) {
     }
 }
 
+/** Puts quotes around a field when it needs them. Quotes inside the text are doubled. */
 export function quoteField(text, o, forceQuote = false) {
     const must =
         forceQuote ||
@@ -139,6 +142,7 @@ export function encodeCsv(text, encoding = "utf-8-bom") {
     );
 }
 
+/** Accepts a name ("comma") or the character itself (","). Empty means semicolon. */
 export function resolveSeparator(value) {
     const raw = toStr(value);
     const t = raw.trim().toLowerCase();
@@ -151,6 +155,7 @@ export function resolveSeparator(value) {
     throw new Error(`GridExport: unsupported separator "${raw}". Use ";" (default), ",", "tab" or "|".`);
 }
 
+/** Empty means: a comma for semicolon and tab files, a dot for the others. */
 export function resolveDecimalSeparator(value, separator) {
     const t = toStr(value).trim();
     const dec = t === "" ? (separator === ";" || separator === "\t" ? "," : ".") : t;
@@ -163,6 +168,7 @@ export function resolveDecimalSeparator(value, separator) {
     return dec;
 }
 
+/** "minimal" quotes only where needed, "all" quotes every field. */
 export function resolveQuoteMode(value) {
     const t = toStr(value).trim().toLowerCase();
     if (t === "" || t === "minimal") return "minimal";

@@ -1,6 +1,7 @@
 import { normalize } from "./normalize";
 
 export type FuzzinessLevel = "strict" | "normal" | "loose";
+/** Part of the text to highlight. The end is not included. */
 export type Range = [start: number, endExclusive: number];
 export interface FuzzyResult {
     score: number;
@@ -73,6 +74,7 @@ export function osaDistance(a: string, b: string, max: number): number {
     return prev[lb];
 }
 
+/** How many typos are allowed. Short words get fewer, because almost everything would match them. */
 export function allowedEdits(tokenLength: number, level: FuzzinessLevel): number {
     if (level === "strict") {
         return 0;
@@ -81,6 +83,7 @@ export function allowedEdits(tokenLength: number, level: FuzzinessLevel): number
     return level === "loose" ? base + 1 : base;
 }
 
+/** Splits the text into words and keeps their positions. */
 function findWords(nt: string): Word[] {
     const words: Word[] = [];
     WORD.lastIndex = 0;
@@ -91,6 +94,7 @@ function findWords(nt: string): Word[] {
     return words;
 }
 
+/** Joins ranges that touch or overlap. */
 function mergeRanges(ranges: Range[]): Range[] {
     if (ranges.length === 0) {
         return ranges;
@@ -109,6 +113,7 @@ function mergeRanges(ranges: Range[]): Range[] {
     return out;
 }
 
+/** Exact match. The best place is the start of the text, then the start of a word, then anywhere. */
 function substringMatch(token: string, nt: string, wordStart: boolean[]): TokenMatch | null {
     let idx = nt.indexOf(token);
     if (idx < 0) {
@@ -130,6 +135,7 @@ function substringMatch(token: string, nt: string, wordStart: boolean[]): TokenM
     return { score: best, ranges: [[bestIdx, bestIdx + token.length]], start: bestIdx };
 }
 
+/** Match with typos, against whole words and against the start of longer words. */
 function typoMatch(token: string, words: Word[], maxEdits: number): TokenMatch | null {
     if (maxEdits <= 0) {
         return null;
@@ -160,6 +166,7 @@ function typoMatch(token: string, words: Word[], maxEdits: number): TokenMatch |
     return best;
 }
 
+/** Finds the letters in the right order with gaps between them, for example "wsz" in "Warszawa". */
 function subsequenceVariant(
     token: string,
     nt: string,
@@ -197,6 +204,7 @@ function subsequenceVariant(
     return { score, ranges: mergeRanges(positions.map(i => [i, i + 1] as Range)), start: first };
 }
 
+/** Tries two ways to pick the letters and keeps the better score. */
 function subsequenceMatch(token: string, nt: string, wordStart: boolean[]): TokenMatch | null {
     if (token.length < 2) {
         return null;
@@ -209,6 +217,7 @@ function subsequenceMatch(token: string, nt: string, wordStart: boolean[]): Toke
     return a ?? b;
 }
 
+/** Matches one word of the query: exact first, then typos, then letters in order. */
 function matchToken(
     token: string,
     nt: string,
@@ -265,6 +274,7 @@ export function fuzzyMatch(query: string, text: string, level: FuzzinessLevel): 
         ranges.push(...m.ranges);
     }
     let score = total / tokens.length;
+    // Small bonus when the words are in the same order as in the text.
     if (inOrder) {
         score += 0.05;
     }

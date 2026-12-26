@@ -63,6 +63,7 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 		Map<String, UnrefRow> unreferenced = new HashMap<>();
 		List<String> keys = new ArrayList<>(uuids);
 
+		// Read both tables in parts, so one query never gets too many parameters.
 		Core.dataStorage().executeWithConnection(system, (Connection connection) -> {
 			try {
 				for (int from = 0; from < keys.size(); from += CHUNK) {
@@ -104,6 +105,7 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 			}
 		}
 
+		// One result row per UUID, also when nothing was found.
 		for (String uuid : keys) {
 			IMendixObject result = Core.instantiate(getContext(), "MyFirstModule.FileLookupResult");
 			result.setValue(getContext(), "Uuid", uuid);
@@ -164,6 +166,7 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 		return found;
 	}
 
+	/** The question marks for an SQL IN list, for example "?,?,?". */
 	private static String placeholders(int count) {
 		StringBuilder sb = new StringBuilder();
 		for (int i = 0; i < count; i++) {
@@ -172,6 +175,7 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 		return sb.toString();
 	}
 
+	/** Reads the file documents that belong to these UUIDs. */
 	private static void readFiles(Connection connection, List<String> chunk, Map<String, FileRow> into) throws SQLException {
 		String sql = "SELECT \"id\", \"__uuid__\", \"name\", \"size\", \"hascontents\", \"createddate\", \"changeddate\", \"submetaobjectname\""
 			+ " FROM \"system$filedocument\" WHERE \"__uuid__\" IN (" + placeholders(chunk.size()) + ")";
@@ -196,6 +200,7 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 		}
 	}
 
+	/** Reads the files that wait to be deleted by the Mendix runtime. */
 	private static void readUnreferenced(Connection connection, List<String> chunk, Map<String, UnrefRow> into) throws SQLException {
 		String sql = "SELECT \"filekey\", \"state\", \"createddate\" FROM \"system$unreferencedfile\" WHERE \"filekey\" IN ("
 			+ placeholders(chunk.size()) + ")";
@@ -250,6 +255,7 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 		return sb.toString();
 	}
 
+	/** Explains the result in plain words. */
 	private static String note(FileRow file, UnrefRow unref) {
 		if (file == null && unref == null) {
 			return "Not found: no FileDocument and no cleanup entry with this UUID in this database.";

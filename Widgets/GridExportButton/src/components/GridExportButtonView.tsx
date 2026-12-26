@@ -24,6 +24,7 @@ export interface GridExportButtonViewProps {
     onClick?: () => void;
 }
 
+/** Draws a Mendix icon: an image, a glyph or an icon font. */
 function renderIcon(icon?: IconValue): ReactNode {
     if (!icon) {
         return null;
@@ -34,6 +35,7 @@ function renderIcon(icon?: IconValue): ReactNode {
     return <span className={classNames(icon.type === "glyph" && "glyphicon", icon.iconClass)} aria-hidden="true" />;
 }
 
+/** Only draws the button and the error text. The export logic is in GridExportButton.tsx. */
 export function GridExportButtonView(props: GridExportButtonViewProps): ReactElement {
     const text = props.busy ? props.busyText : props.caption;
     return (

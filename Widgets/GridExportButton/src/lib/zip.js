@@ -2,6 +2,7 @@
 
 let crcTable = null;
 
+/** The checksum that the ZIP format needs for every file. */
 export function crc32(bytes) {
     if (!crcTable) {
         crcTable = new Uint32Array(256);
@@ -16,6 +17,7 @@ export function crc32(bytes) {
     return (crc ^ 0xffffffff) >>> 0;
 }
 
+/** ZIP files store the date and time in the old MS-DOS format. It starts in 1980. */
 function dosDateTime(d) {
     const year = Math.max(1980, d.getUTCFullYear());
     const time = (d.getUTCHours() << 11) | (d.getUTCMinutes() << 5) | (d.getUTCSeconds() >> 1);

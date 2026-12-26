@@ -2,6 +2,7 @@ import { ReactElement } from "react";
 import type { GridExportButtonPreviewProps } from "../typings/GridExportButtonProps";
 import { GridExportButtonView } from "./components/GridExportButtonView";
 
+/** The button as Studio Pro draws it in the page editor. It cannot be clicked there. */
 export function preview(props: GridExportButtonPreviewProps): ReactElement {
     const icon = props.icon;
     return (

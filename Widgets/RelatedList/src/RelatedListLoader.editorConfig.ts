@@ -5,6 +5,7 @@ export type { PreviewProps, Problem, Properties };
 
 type Group = { properties?: Array<{ key: string }>; propertyGroups?: Group[] };
 
+/** Removes the properties with these keys from the dialog. */
 function hideProperties(groups: Properties, keys: string[]): void {
     const visit = (group: Group): void => {
         if (group.properties) {
@@ -15,6 +16,7 @@ function hideProperties(groups: Properties, keys: string[]): void {
     (groups as Group[]).forEach(visit);
 }
 
+/** Shows only the settings of the chosen link type and caption type. */
 export function getProperties(values: RelatedListLoaderPreviewProps, defaultProperties: Properties): Properties {
     if (values.linkType === "attribute") {
         hideProperties(defaultProperties, ["parentAssociation", "parentOptions"]);
@@ -32,6 +34,7 @@ export function getProperties(values: RelatedListLoaderPreviewProps, defaultProp
     return defaultProperties;
 }
 
+/** Finds missing or wrong settings. Studio Pro shows them in the Errors pane. */
 export function check(values: RelatedListLoaderPreviewProps): Problem[] {
     const problems: Problem[] = [];
     if (!values.loaderName || values.loaderName.trim() === "") {
@@ -94,6 +97,7 @@ export function previewLabel(values: RelatedListLoaderPreviewProps): string {
     return `Related List Loader "${values.loaderName || "?"}" (shows nothing at runtime)`;
 }
 
+/** What Structure mode shows. */
 export function getPreview(values: RelatedListLoaderPreviewProps): PreviewProps {
     return {
         type: "Container",

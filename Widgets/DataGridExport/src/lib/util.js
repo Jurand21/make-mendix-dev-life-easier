@@ -2,20 +2,24 @@
 
 /** Cell model produced by the Data Grid 2 export request (SheetJS-like): t = s|n|b|d, v = value, z = Excel format. */
 
+/** Whole number from a number, a text or a Mendix Big. */
 export function toInt(value, fallback = 0) {
     if (value === null || value === undefined || value === "") return fallback;
     const n = typeof value === "object" && typeof value.toNumber === "function" ? value.toNumber() : Number(value);
     return Number.isFinite(n) ? Math.trunc(n) : fallback;
 }
 
+/** Boolean, or the fallback when there is no value. */
 export function toBool(value, fallback = false) {
     return value === null || value === undefined ? fallback : Boolean(value);
 }
 
+/** Text, or an empty text when there is no value. */
 export function toStr(value) {
     return value === null || value === undefined ? "" : String(value);
 }
 
+/** True for a missing cell, a missing value and an empty text. */
 export function isEmptyCell(cell) {
     if (!cell) return true;
     if (cell.v === null || cell.v === undefined) return true;

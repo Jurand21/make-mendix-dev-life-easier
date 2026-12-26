@@ -10,6 +10,7 @@ import { useServerSearch } from "./data/useServerSearch";
 import { targetKind, typeMismatchMessage, valueKey } from "./data/valueTypes";
 import "./ui/EnhancedComboBox.scss";
 
+/** Reads a caption. An error while reading gives an empty text, so one bad row cannot break the list. */
 function safeCaption(read: () => string | undefined): string {
     try {
         return read() ?? "";
@@ -26,6 +27,10 @@ interface CachedValue {
 
 const DEFAULT_MORE_RESULTS = "Showing the best [count] matches. Keep typing to narrow down.";
 
+/**
+ * Connects the Mendix properties to the combo box. It reads the options and the value from the chosen source and
+ * writes the new value back. The drawing and the keyboard are in components/EnhancedComboBoxUI.tsx.
+ */
 export function EnhancedComboBox(props: EnhancedComboBoxContainerProps): ReactElement {
     const {
         source,
@@ -185,6 +190,7 @@ export function EnhancedComboBox(props: EnhancedComboBoxContainerProps): ReactEl
             : undefined;
     const [writeError, setWriteError] = useState<string | undefined>(undefined);
 
+    // True when all the properties that the source needs are set.
     const configured = isAssociation
         ? !!reference && !!optionsSource && captionConfigured
         : isDatabase
@@ -195,6 +201,7 @@ export function EnhancedComboBox(props: EnhancedComboBoxContainerProps): ReactEl
         ? !!staticAttribute
         : !!enumAttribute;
 
+    // Each source has its own place that says if the value may change.
     let editable = true;
     if (isAssociation) {
         editable = !reference?.readOnly;
@@ -215,6 +222,7 @@ export function EnhancedComboBox(props: EnhancedComboBoxContainerProps): ReactEl
     }
     const readOnly = !configured || !editable;
 
+    // The current value is not in the loaded rows: ask the server for its caption.
     const lookup =
         isDatabase && hasTarget && valueAttribute?.filterable && targetValue !== undefined && !cached
             ? { attributeId: valueAttribute.id as string, value: targetValue }
@@ -235,6 +243,7 @@ export function EnhancedComboBox(props: EnhancedComboBoxContainerProps): ReactEl
         lookup
     });
 
+    // Mendix drops selected objects that leave the loaded rows. This tells it to keep them.
     const keepSelection = useRef(false);
     useEffect(() => {
         if (itemSelection && !keepSelection.current) {
@@ -252,6 +261,7 @@ export function EnhancedComboBox(props: EnhancedComboBoxContainerProps): ReactEl
         [multi, captionConfigured, selectedObjects, captionOf]
     );
 
+    // The options in one simple form, the same for every source.
     const options: ComboOption[] = useMemo(() => {
         if (usesList) {
             if (!captionConfigured) {
@@ -311,6 +321,7 @@ export function EnhancedComboBox(props: EnhancedComboBoxContainerProps): ReactEl
         booleanAttribute
     ]);
 
+    // Single selection: writes the chosen option to the source. Undefined clears the value.
     const onSelect = useCallback(
         (id: string | undefined): void => {
             if (isAssociation) {
@@ -433,6 +444,7 @@ export function EnhancedComboBox(props: EnhancedComboBoxContainerProps): ReactEl
         }
     }, [onLeaveAction]);
 
+    // What is selected now, and the validation message to show.
     let selectedId: string | undefined;
     let selectedCaption: string | undefined;
     let validationMessage: string | undefined;
