@@ -21,8 +21,10 @@
 
     // Custom content "Yes": the content of the selected option is drawn over the input, the input keeps the caption
     // as its value (screen readers and form behaviour) but its text is hidden.
+    // -webkit-text-fill-color wins over any "color" (theme, Color design property).
     &__input--hidden {
         color: transparent;
+        -webkit-text-fill-color: transparent;
         text-shadow: none;
     }
 
@@ -36,8 +38,6 @@
         align-items: center;
         padding: 0 0.75rem;
         overflow: hidden;
-        border-radius: var(--border-radius-default, 4px);
-        background: var(--bg-color, #fff);
         pointer-events: none;
     }
 
@@ -71,7 +71,7 @@
         gap: 4px;
         padding: 3px 2rem 3px 6px;
         min-height: 2.25rem;
-        background: var(--bg-color, #fff);
+        background: var(--form-input-bg, #fff);
         border: 1px solid var(--border-color-default, #ced0d3);
         border-radius: var(--border-radius-default, 4px);
 
@@ -103,7 +103,7 @@
         max-width: 100%;
         padding: 1px 2px 1px 8px;
         border-radius: 12px;
-        background: var(--bg-color-secondary, #eef0f3);
+        background: color-mix(in srgb, currentColor 10%, transparent);
         border: 1px solid var(--border-color-default, #ced0d3);
         line-height: 1.5;
     }
@@ -150,7 +150,7 @@
         cursor: pointer;
 
         &:hover:not(:disabled) {
-            background: var(--bg-color-secondary, #eef0f3);
+            background: color-mix(in srgb, currentColor 10%, transparent);
         }
 
         &:disabled {
@@ -170,9 +170,9 @@
         padding: 0;
         line-height: 0;
         vertical-align: middle;
-        border: 1px solid var(--border-color-default, #8a909c);
+        border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
         border-radius: 3px;
-        background: var(--bg-color, #fff);
+        background: var(--form-input-bg, #fff);
         position: relative;
 
         &--checked {
@@ -229,7 +229,7 @@
         right: 0;
         z-index: 1000;
         margin: 2px 0 0;
-        background: var(--bg-color, #fff);
+        background: var(--form-input-bg, #fff);
         color: var(--font-color-default, #0a1325);
         border: 1px solid var(--border-color-default, #ced0d3);
         border-radius: var(--border-radius-default, 4px);
@@ -281,7 +281,7 @@
         }
 
         &--active {
-            background: var(--bg-color-secondary, #eef0f3);
+            background: color-mix(in srgb, currentColor 10%, transparent);
         }
     }
 
@@ -366,8 +366,7 @@
 // widget (the form group that also holds the label), so these classes work on descendants.
 .enhanced-combobox-no-background {
     .enhanced-combobox__input,
-    .enhanced-combobox__control--labels,
-    .enhanced-combobox__selected-content {
+    .enhanced-combobox__control--labels {
         background: transparent;
     }
 }

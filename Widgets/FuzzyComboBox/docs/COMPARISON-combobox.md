@@ -39,7 +39,7 @@ Priority: **A**, worth adding before publishing; **B**, nice to have; **C**, opt
 | 12 | ~~**Selection type Single/Multi** for "listen to widget" (database source)~~ | DONE (phase 2): `itemSelection` Single or Multi | done (was C) | done |
 | 13 | ~~**Filter type** Contains (exact) / Starts-with / None~~ | DONE (phase 4): `filterType` fuzzy (ours) / contains / startsWith / none. Starts with is a prefix of the whole text (the official client mode matches any word) | done (was C) | done |
 | 14 | ~~**Custom editability** (Default/Never/Conditionally) for the database source without a target~~ | DONE (phase 1): `customEditability` + `customEditabilityExpression` | done (was C) | done |
-| 15 | ~~**Atlas design properties** (Hide background, Color)~~ | DONE (phase 4): README has the `design-properties.json` snippet for our widget id, the classes are in our SCSS (a widget cannot ship design properties in its mpk; not verified in Studio Pro) | done (was C) | done |
+| 15 | ~~**Atlas design properties** (Hide background, Color)~~ | DONE (phase 4): README has the `design-properties.json` snippet for our widget id, the classes are in our SCSS (a widget cannot ship design properties in its mpk; tested in a running 11.12.6 app) | done (was C) | done |
 
 ## Recommended order
 

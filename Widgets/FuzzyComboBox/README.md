@@ -7,8 +7,8 @@ Answers Mendix Idea Portal idea 4531, "Add fuzzy search (approximate string matc
 
 ## Compatibility
 
-- Mendix Studio Pro **11**, React client only (no Dojo client, no Mendix 10 or earlier). Built against the `mendix` 11.17 typings with pluggable-widgets-tools 11.16. The exact minimum 11.x version is confirmed after testing in Studio Pro (target: 11.12+).
-- Web only. Offline capable.
+- Mendix Studio Pro **11**, React client only (no Dojo client, no Mendix 10 or earlier). Built against the `mendix` 11.17 typings with pluggable-widgets-tools 11.16. Tested with Studio Pro 11.12.6. Earlier 11.x versions are not tested.
+- Web only. The widget is marked as offline capable, but it is not tested in an offline app.
 
 ## Features
 
@@ -209,7 +209,7 @@ diacritics removed, such as `lodz` for "Łódź"), filled in a before-commit mic
 - **On selection** (database source without a target) runs when the selection changes. It is wired to the selection.
 - **On enter** runs when the input gains focus.
 - **On leave** runs when the input loses focus. Moving to the clear button or into the footer does not count as leaving.
-- **On filter input change** (`onFilterInputAction`) runs with the typed text in the action variable **Filter input** (`filterInput`, String): `execute({ filterInput })`. It runs after **Search delay (ms)** (0 = at once), never when the widget mounts or the list opens, once per change of the text, and once with an empty text when the text is cleared or the list closes after typing. It respects `canExecute`. Not available with filter type None.
+- **On filter input change** (`onFilterInputAction`) runs with the typed text in the action variable **Filter input** (`filterInput`, String): `execute({ filterInput })`. It runs after **Search delay (ms)** (0 = at once), never when the widget mounts or the list opens, once per change of the text, and once with an empty text when the text is cleared or the list closes after typing. It respects `canExecute`. Not available with filter type None. In Studio Pro, use the variable `$filterInput` in the argument of a microflow or nanoflow parameter.
 
 ### Accessibility tab
 
@@ -289,7 +289,7 @@ The matching SCSS (already in `src/ui/EnhancedComboBox.scss`, shown here for ref
 // the four color classes then set color and border-color of the input and the label control
 ```
 
-Because the widget has a Label property, Mendix puts the chosen classes on the wrapper around the label and the widget, not on `.enhanced-combobox`. The selectors therefore target descendants. Not verified in a running Studio Pro yet.
+Because the widget has a Label property, Mendix puts the chosen classes on the wrapper around the label and the widget, not on `.enhanced-combobox`. The selectors therefore target descendants.
 
 ### Property reference
 
@@ -491,8 +491,7 @@ A visually hidden live region (`role="status"`, `aria-live="polite"`) announces,
 - A selected object beyond the loaded limit is displayed on a best-effort basis (its caption is evaluated separately).
 - Static values are matched by value: two rows with the same value select the first one. A row with an empty value expression is skipped.
 - Custom content: matches are not highlighted inside it, and the content of the selected value is only shown for a single selection.
-- Design properties need a `design-properties.json` in a theme module (see "Design properties"). They are not verified in a running Studio Pro yet.
-- Not verified in a running Studio Pro or app yet: the properties dialog layout, the action variable of the filter input action, `ListWidgetValue.get` for a selected object that is not in the loaded rows.
+- Design properties need a `design-properties.json` in a theme module (see "Design properties").
 
 ## Development
 

@@ -11,6 +11,9 @@
 - The packages are production builds: smaller, without source maps, with license files.
 - Related List, the exports and the file lookup have fixes from a full review.
 
+### Fixed
+- **Enhanced Combo Box**: the input with labels, the list and custom content now use the same background as other Atlas inputs, and the active option is clearly visible.
+
 ## 2026-12-16
 
 - First version: Enhanced Combo Box, Related List, Grid Export Button, export actions and the demo app.

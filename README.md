@@ -32,7 +32,7 @@ npm run release      # writes the production package to dist/1.0.0/*.mpk
 
 ## Run the demo app
 
-Open `TestApps/FuzzyComboBoxDemo/FuzzyComboBoxDemo.mpr` in Studio Pro 11.12.6 or later and press Run. The home page links to every example. The app requires signing in: use one of the demo users listed in Studio Pro under App > Security > Demo users. `demo_user` sees the widget pages; the UUID file lookup is only for `demo_administrator`.
+Open `TestApps/FuzzyComboBoxDemo/FuzzyComboBoxDemo.mpr` in Studio Pro 11.12.6 or later and press Run. The Java libraries (`vendorlib`) are not in the repository: Studio Pro downloads them. If you see missing Java libraries, choose **App > Synchronize dependencies** first. The home page links to every example. The app requires signing in: use one of the demo users listed in Studio Pro under App > Security > Demo users. `demo_user` sees the widget pages; the UUID file lookup is only for `demo_administrator`.
 
 ## Notes
 
