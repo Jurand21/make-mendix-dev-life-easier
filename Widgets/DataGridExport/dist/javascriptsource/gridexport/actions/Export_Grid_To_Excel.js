@@ -51,7 +51,9 @@ function selectColumns(headers, includeText, excludeText) {
     const exclude = new Set(parseNameList(excludeText));
     const indexes = [];
     headers.forEach((h, i) => {
-        const key = toStr(h && h.name).trim().toLowerCase();
+        const key = toStr(h && h.name)
+            .trim()
+            .toLowerCase();
         if (include.length > 0 && !include.includes(key)) return;
         if (exclude.has(key)) return;
         indexes.push(i);
@@ -59,7 +61,9 @@ function selectColumns(headers, includeText, excludeText) {
     if (indexes.length === 0) {
         const available = headers.map(h => `"${toStr(h && h.name)}"`).join(", ");
         throw new Error(
-            `No columns left to export after applying the include/exclude lists. Columns available in the grid: ${available || "(none)"}.`
+            `No columns left to export after applying the include/exclude lists. Columns available in the grid: ${
+                available || "(none)"
+            }.`
         );
     }
     return indexes;
@@ -112,7 +116,9 @@ function collectGridData(datagridName, options = {}, win = globalThis.window) {
     const { maxRows = 0, chunkSize = DEFAULT_CHUNK_SIZE, fileName = "", sheetName = "" } = options;
     const name = String(datagridName ?? "").trim();
     if (name === "") {
-        throw new Error("GridExport: parameter datagridName is empty. Pass the Name property of the Data Grid 2 widget.");
+        throw new Error(
+            "GridExport: parameter datagridName is empty. Pass the Name property of the Data Grid 2 widget."
+        );
     }
     const registry = win && win[REGISTRY_NAME];
     if (!registry || typeof registry.get !== "function") {
@@ -258,7 +264,8 @@ function createZip(files, when = new Date()) {
     }));
     let total = 22;
     for (const e of entries) total += 30 + e.name.length + e.data.length + 46 + e.name.length;
-    if (total > 0xfffffff0 || entries.length > 0xffff) throw new Error("GridExport: the export is too large for a ZIP/XLSX file (4 GB limit).");
+    if (total > 0xfffffff0 || entries.length > 0xffff)
+        throw new Error("GridExport: the export is too large for a ZIP/XLSX file (4 GB limit).");
 
     const out = new Uint8Array(total);
     const view = new DataView(out.buffer);
@@ -355,9 +362,16 @@ function sanitizeSheetName(name) {
 function parseHexColor(value, fallback) {
     const t = toStr(value).trim().replace(/^#/, "");
     if (t === "") return fallback;
-    if (/^[0-9a-f]{3}$/i.test(t)) return t.split("").map(c => c + c).join("").toUpperCase();
+    if (/^[0-9a-f]{3}$/i.test(t))
+        return t
+            .split("")
+            .map(c => c + c)
+            .join("")
+            .toUpperCase();
     if (/^[0-9a-f]{6}$/i.test(t)) return t.toUpperCase();
-    throw new Error(`GridExport: invalid color "${value}". Use a hex color such as 1F4E78 or #1F4E78 (or "none" for no header fill).`);
+    throw new Error(
+        `GridExport: invalid color "${value}". Use a hex color such as 1F4E78 or #1F4E78 (or "none" for no header fill).`
+    );
 }
 
 function luminance(hex) {
@@ -365,7 +379,7 @@ function luminance(hex) {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-const BUILTIN_FORMATS = { General: 0, "0": 1, "0.00": 2, "#,##0": 3, "#,##0.00": 4, "@": 49 };
+const BUILTIN_FORMATS = { General: 0, 0: 1, "0.00": 2, "#,##0": 3, "#,##0.00": 4, "@": 49 };
 
 /** Registry of fonts / fills / borders / number formats / cell formats (xf) for styles.xml. */
 class StyleBook {
@@ -375,7 +389,7 @@ class StyleBook {
             '<fill><patternFill patternType="none"/></fill>',
             '<fill><patternFill patternType="gray125"/></fill>'
         ];
-        this.borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>'];
+        this.borders = ["<border><left/><right/><top/><bottom/><diagonal/></border>"];
         this.numFmts = new Map(); // code -> id
         this.xfs = [];
         this.xfIndex = new Map();
@@ -483,7 +497,7 @@ function numberDisplayLength(v, fmt) {
 }
 
 function excelSerial(date) {
-    return Number(((date.getTime() / MS_PER_DAY) + EPOCH_OFFSET_DAYS).toFixed(9));
+    return Number((date.getTime() / MS_PER_DAY + EPOCH_OFFSET_DAYS).toFixed(9));
 }
 
 /**
@@ -519,10 +533,13 @@ function buildXlsx(table, options = {}) {
     const headerRowNo = title ? 3 : 1;
     const firstDataRow = headerRowNo + 1;
     if (table.rows.length + headerRowNo > MAX_ROWS) {
-        throw new Error(`GridExport: Excel supports at most ${MAX_ROWS} rows; the grid has ${table.rows.length}. Use maxRows or a CSV export.`);
+        throw new Error(
+            `GridExport: Excel supports at most ${MAX_ROWS} rows; the grid has ${table.rows.length}. Use maxRows or a CSV export.`
+        );
     }
     const sheetName = sanitizeSheetName(o.sheetName);
-    const fillHex = toStr(o.headerFillColor).trim().toLowerCase() === "none" ? null : parseHexColor(o.headerFillColor, "1F4E78");
+    const fillHex =
+        toStr(o.headerFillColor).trim().toLowerCase() === "none" ? null : parseHexColor(o.headerFillColor, "1F4E78");
     const headerTextColor = fillHex ? (luminance(fillHex) < 0.6 ? "FFFFFF" : "000000") : null;
     const minW = Math.max(1, o.minColumnWidth || 8);
     const maxW = Math.min(255, Math.max(minW, o.maxColumnWidth || 60));
@@ -592,8 +609,16 @@ function buildXlsx(table, options = {}) {
             if (cell.t === "n" && Number.isFinite(cell.v)) {
                 colMax[c] = Math.max(colMax[c], numberDisplayLength(cell.v, numberOverride || cell.z));
                 out.push(`<c r="${ref}" s="${dataXf(cell, zebra, false)}"><v>${cell.v}</v></c>`);
-            } else if (cell.t === "d" && cell.v instanceof Date && !isNaN(cell.v.getTime()) && excelSerial(cell.v) >= 61) {
-                colMax[c] = Math.max(colMax[c], (dateOverride || cell.z || "yyyy-mm-dd").replace(/[\[\]"\\]/g, "").length);
+            } else if (
+                cell.t === "d" &&
+                cell.v instanceof Date &&
+                !isNaN(cell.v.getTime()) &&
+                excelSerial(cell.v) >= 61
+            ) {
+                colMax[c] = Math.max(
+                    colMax[c],
+                    (dateOverride || cell.z || "yyyy-mm-dd").replace(/[\[\]"\\]/g, "").length
+                );
                 out.push(`<c r="${ref}" s="${dataXf(cell, zebra, false)}"><v>${excelSerial(cell.v)}</v></c>`);
             } else if (cell.t === "b") {
                 colMax[c] = Math.max(colMax[c], 5);
@@ -601,7 +626,11 @@ function buildXlsx(table, options = {}) {
             } else {
                 // text (also dates/numbers that cannot be represented)
                 let text;
-                if (cell.t === "d") text = cell.v instanceof Date && !isNaN(cell.v.getTime()) ? cell.v.toISOString().slice(0, 19).replace("T", " ") : "";
+                if (cell.t === "d")
+                    text =
+                        cell.v instanceof Date && !isNaN(cell.v.getTime())
+                            ? cell.v.toISOString().slice(0, 19).replace("T", " ")
+                            : "";
                 else text = toStr(cell.v);
                 if (text === "") {
                     out.push(zebra ? `<c r="${ref}" s="${dataXf(null, true, false)}"/>` : "");
@@ -631,7 +660,9 @@ function buildXlsx(table, options = {}) {
                     h: colAny[c] && colNumeric[c] ? "right" : "left",
                     v: "center"
                 });
-                return `<c r="${colLetter(c)}${headerRowNo}" s="${xf}" t="s"><v>${sst(name.length > MAX_CELL_CHARS ? name.slice(0, MAX_CELL_CHARS) : name)}</v></c>`;
+                return `<c r="${colLetter(c)}${headerRowNo}" s="${xf}" t="s"><v>${sst(
+                    name.length > MAX_CELL_CHARS ? name.slice(0, MAX_CELL_CHARS) : name
+                )}</v></c>`;
             })
             .join("") +
         "</row>";
@@ -689,8 +720,14 @@ function buildXlsx(table, options = {}) {
         "</sst>";
 
     const definedNames =
-        (o.autoFilter ? `<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">${xmlEscape(quotedSheet)}!$A$${headerRowNo}:$${lastCol}$${lastRow}</definedName>` : "") +
-        `<definedName name="_xlnm.Print_Titles" localSheetId="0">${xmlEscape(quotedSheet)}!$${headerRowNo}:$${headerRowNo}</definedName>`;
+        (o.autoFilter
+            ? `<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">${xmlEscape(
+                  quotedSheet
+              )}!$A$${headerRowNo}:$${lastCol}$${lastRow}</definedName>`
+            : "") +
+        `<definedName name="_xlnm.Print_Titles" localSheetId="0">${xmlEscape(
+            quotedSheet
+        )}!$${headerRowNo}:$${headerRowNo}</definedName>`;
 
     const workbookXml =
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
@@ -714,7 +751,9 @@ function buildXlsx(table, options = {}) {
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
         '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
         `<Application>${xmlEscape(o.creator)}</Application><DocSecurity>0</DocSecurity><ScaleCrop>false</ScaleCrop>` +
-        `<TitlesOfParts><vt:vector size="1" baseType="lpstr"><vt:lpstr>${xmlEscape(sheetName)}</vt:lpstr></vt:vector></TitlesOfParts>` +
+        `<TitlesOfParts><vt:vector size="1" baseType="lpstr"><vt:lpstr>${xmlEscape(
+            sheetName
+        )}</vt:lpstr></vt:vector></TitlesOfParts>` +
         "</Properties>";
 
     const contentTypes =
@@ -798,7 +837,11 @@ async function exportGridToExcel(p, deps = {}) {
         now: deps.now || new Date()
     });
     const download = deps.downloadBytes || downloadBytes;
-    download(bytes, sanitizeFileName(p.fileName, "xlsx"), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    download(
+        bytes,
+        sanitizeFileName(p.fileName, "xlsx"),
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
     return true;
 }
 // END EXTRA CODE

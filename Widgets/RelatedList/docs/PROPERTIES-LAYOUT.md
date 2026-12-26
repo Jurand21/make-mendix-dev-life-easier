@@ -6,7 +6,7 @@ The test `src/__tests__/RelatedList.xml.spec.ts` reads the "Target layout" block
 
 ## Related List Loader
 
-Placed once on the page. File: `src/RelatedListLoader.xml`, id `fuzzy.relatedlist.RelatedListLoader`.
+Placed once on the page. File: `src/RelatedListLoader.xml`, id `mxdevease.relatedlist.RelatedListLoader`.
 
 ### Target layout
 
@@ -46,7 +46,7 @@ Placed once on the page. File: `src/RelatedListLoader.xml`, id `fuzzy.relatedlis
 
 ## Related List
 
-The cell widget in the Data Grid 2 custom content column. File: `src/RelatedList.xml`, id `fuzzy.relatedlist.RelatedList`.
+The cell widget in the Data Grid 2 custom content column. File: `src/RelatedList.xml`, id `mxdevease.relatedlist.RelatedList`.
 
 ### Target layout
 

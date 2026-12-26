@@ -24,6 +24,10 @@ export async function exportGridToExcel(p, deps = {}) {
         now: deps.now || new Date()
     });
     const download = deps.downloadBytes || downloadBytes;
-    download(bytes, sanitizeFileName(p.fileName, "xlsx"), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    download(
+        bytes,
+        sanitizeFileName(p.fileName, "xlsx"),
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
     return true;
 }

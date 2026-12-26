@@ -25,4 +25,3 @@ export async function exportGridToCsv(p, deps = {}) {
     download(bytes, sanitizeFileName(p.fileName, "csv"), "text/csv;charset=utf-8");
     return true;
 }
-

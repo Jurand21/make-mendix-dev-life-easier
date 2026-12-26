@@ -13,4 +13,3 @@ export async function loadTable(p, deps) {
     const indexes = selectColumns(table.headers, p.includeColumns, p.excludeColumns);
     return projectTable(table, indexes);
 }
-

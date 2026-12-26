@@ -1,0 +1,48 @@
+{
+  "name": "notificationcenter",
+  "widgetName": "NotificationCenter",
+  "version": "1.0.0",
+  "description": "A bell with unread count, a notification list and pop-up messages for new notifications.",
+  "copyright": "Copyright (c) 2026 Jurand21",
+  "author": "Jurand21",
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "config": {
+    "projectPath": "./tests/testProject",
+    "mendixHost": "http://localhost:8080",
+    "developmentPort": 3000
+  },
+  "packagePath": "mxdevease",
+  "scripts": {
+    "start": "pluggable-widgets-tools start:server",
+    "dev": "pluggable-widgets-tools start:web",
+    "build": "pluggable-widgets-tools build:web",
+    "lint": "pluggable-widgets-tools lint",
+    "lint:fix": "pluggable-widgets-tools lint:fix",
+    "test": "pluggable-widgets-tools test:unit:web",
+    "prerelease": "npm run lint",
+    "release": "pluggable-widgets-tools release:web",
+    "postrelease": "node scripts/add-license.mjs"
+  },
+  "devDependencies": {
+    "@mendix/pluggable-widgets-tools": "^11.6.0",
+    "@types/big.js": "^6.0.2"
+  },
+  "dependencies": {
+    "classnames": "^2.2.6"
+  },
+  "resolutions": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0"
+  },
+  "overrides": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0"
+  }
+}

@@ -39,7 +39,9 @@ export function selectColumns(headers, includeText, excludeText) {
     const exclude = new Set(parseNameList(excludeText));
     const indexes = [];
     headers.forEach((h, i) => {
-        const key = toStr(h && h.name).trim().toLowerCase();
+        const key = toStr(h && h.name)
+            .trim()
+            .toLowerCase();
         if (include.length > 0 && !include.includes(key)) return;
         if (exclude.has(key)) return;
         indexes.push(i);
@@ -47,7 +49,9 @@ export function selectColumns(headers, includeText, excludeText) {
     if (indexes.length === 0) {
         const available = headers.map(h => `"${toStr(h && h.name)}"`).join(", ");
         throw new Error(
-            `No columns left to export after applying the include/exclude lists. Columns available in the grid: ${available || "(none)"}.`
+            `No columns left to export after applying the include/exclude lists. Columns available in the grid: ${
+                available || "(none)"
+            }.`
         );
     }
     return indexes;

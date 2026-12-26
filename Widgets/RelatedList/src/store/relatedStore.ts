@@ -31,7 +31,7 @@ export interface StoreStats {
     truncated: boolean;
 }
 
-const REGISTRY_KEY = Symbol.for("fuzzy.relatedlist.registry");
+const REGISTRY_KEY = Symbol.for("mxdevease.relatedlist.registry");
 const REGISTRY_VERSION = 1;
 
 interface Registry {

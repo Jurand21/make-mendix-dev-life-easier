@@ -99,8 +99,16 @@ export function buildCsv(table, options) {
         first = false;
         lines.push(fields.join(o.separator));
     };
-    if (o.includeHeader && table.headers.length > 0) emit(table.headers.map(h => toStr(h.name)), true);
-    for (const row of table.rows) emit(row.map(c => formatCsvValue(c, o)), false);
+    if (o.includeHeader && table.headers.length > 0)
+        emit(
+            table.headers.map(h => toStr(h.name)),
+            true
+        );
+    for (const row of table.rows)
+        emit(
+            row.map(c => formatCsvValue(c, o)),
+            false
+        );
     return lines.length === 0 ? "" : lines.join("\r\n") + "\r\n";
 }
 
@@ -126,7 +134,9 @@ export function encodeCsv(text, encoding = "utf-8-bom") {
         }
         return out;
     }
-    throw new Error(`GridExport: unsupported encoding "${encoding}". Use "utf-8-bom" (default), "utf-8" or "utf-16le".`);
+    throw new Error(
+        `GridExport: unsupported encoding "${encoding}". Use "utf-8-bom" (default), "utf-8" or "utf-16le".`
+    );
 }
 
 export function resolveSeparator(value) {
@@ -146,7 +156,9 @@ export function resolveDecimalSeparator(value, separator) {
     const dec = t === "" ? (separator === ";" || separator === "\t" ? "," : ".") : t;
     if (dec !== "." && dec !== ",") throw new Error(`GridExport: decimalSeparator must be "." or ",", got "${dec}".`);
     if (dec === separator) {
-        throw new Error(`GridExport: decimalSeparator and separator are both "${dec}", which would corrupt the file. Change one of them.`);
+        throw new Error(
+            `GridExport: decimalSeparator and separator are both "${dec}", which would corrupt the file. Change one of them.`
+        );
     }
     return dec;
 }

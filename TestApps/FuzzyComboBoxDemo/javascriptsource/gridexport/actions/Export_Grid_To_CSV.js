@@ -51,7 +51,9 @@ function selectColumns(headers, includeText, excludeText) {
     const exclude = new Set(parseNameList(excludeText));
     const indexes = [];
     headers.forEach((h, i) => {
-        const key = toStr(h && h.name).trim().toLowerCase();
+        const key = toStr(h && h.name)
+            .trim()
+            .toLowerCase();
         if (include.length > 0 && !include.includes(key)) return;
         if (exclude.has(key)) return;
         indexes.push(i);
@@ -59,7 +61,9 @@ function selectColumns(headers, includeText, excludeText) {
     if (indexes.length === 0) {
         const available = headers.map(h => `"${toStr(h && h.name)}"`).join(", ");
         throw new Error(
-            `No columns left to export after applying the include/exclude lists. Columns available in the grid: ${available || "(none)"}.`
+            `No columns left to export after applying the include/exclude lists. Columns available in the grid: ${
+                available || "(none)"
+            }.`
         );
     }
     return indexes;
@@ -112,7 +116,9 @@ function collectGridData(datagridName, options = {}, win = globalThis.window) {
     const { maxRows = 0, chunkSize = DEFAULT_CHUNK_SIZE, fileName = "", sheetName = "" } = options;
     const name = String(datagridName ?? "").trim();
     if (name === "") {
-        throw new Error("GridExport: parameter datagridName is empty. Pass the Name property of the Data Grid 2 widget.");
+        throw new Error(
+            "GridExport: parameter datagridName is empty. Pass the Name property of the Data Grid 2 widget."
+        );
     }
     const registry = win && win[REGISTRY_NAME];
     if (!registry || typeof registry.get !== "function") {
@@ -320,8 +326,16 @@ function buildCsv(table, options) {
         first = false;
         lines.push(fields.join(o.separator));
     };
-    if (o.includeHeader && table.headers.length > 0) emit(table.headers.map(h => toStr(h.name)), true);
-    for (const row of table.rows) emit(row.map(c => formatCsvValue(c, o)), false);
+    if (o.includeHeader && table.headers.length > 0)
+        emit(
+            table.headers.map(h => toStr(h.name)),
+            true
+        );
+    for (const row of table.rows)
+        emit(
+            row.map(c => formatCsvValue(c, o)),
+            false
+        );
     return lines.length === 0 ? "" : lines.join("\r\n") + "\r\n";
 }
 
@@ -347,7 +361,9 @@ function encodeCsv(text, encoding = "utf-8-bom") {
         }
         return out;
     }
-    throw new Error(`GridExport: unsupported encoding "${encoding}". Use "utf-8-bom" (default), "utf-8" or "utf-16le".`);
+    throw new Error(
+        `GridExport: unsupported encoding "${encoding}". Use "utf-8-bom" (default), "utf-8" or "utf-16le".`
+    );
 }
 
 function resolveSeparator(value) {
@@ -367,7 +383,9 @@ function resolveDecimalSeparator(value, separator) {
     const dec = t === "" ? (separator === ";" || separator === "\t" ? "," : ".") : t;
     if (dec !== "." && dec !== ",") throw new Error(`GridExport: decimalSeparator must be "." or ",", got "${dec}".`);
     if (dec === separator) {
-        throw new Error(`GridExport: decimalSeparator and separator are both "${dec}", which would corrupt the file. Change one of them.`);
+        throw new Error(
+            `GridExport: decimalSeparator and separator are both "${dec}", which would corrupt the file. Change one of them.`
+        );
     }
     return dec;
 }

@@ -50,6 +50,9 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 	public java.util.List<IMendixObject> executeAction() throws Exception
 	{
 		// BEGIN USER CODE
+		// This lookup sees every file in the database, whatever the entity access of the user is. Only give
+		// administrators access to the microflow that calls it.
+		IContext system = getContext().createSudoClone();
 		Set<String> uuids = parseUuids(UUIDString);
 		List<IMendixObject> results = new ArrayList<>();
 		if (uuids.isEmpty()) {
@@ -60,7 +63,7 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 		Map<String, UnrefRow> unreferenced = new HashMap<>();
 		List<String> keys = new ArrayList<>(uuids);
 
-		Core.dataStorage().executeWithConnection(getContext(), (Connection connection) -> {
+		Core.dataStorage().executeWithConnection(system, (Connection connection) -> {
 			try {
 				for (int from = 0; from < keys.size(); from += CHUNK) {
 					List<String> chunk = keys.subList(from, Math.min(keys.size(), from + CHUNK));
@@ -80,7 +83,7 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 			ids.add(Core.createMendixIdentifier(row.id));
 		}
 		if (!ids.isEmpty()) {
-			for (IMendixObject object : Core.retrieveIdList(getContext(), ids)) {
+			for (IMendixObject object : Core.retrieveIdList(system, ids)) {
 				objects.put(object.getId().toLong(), object);
 			}
 		}
@@ -88,15 +91,15 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 		Map<Long, IMendixObject> referenced = new HashMap<>();
 		List<IMendixIdentifier> refIds = new ArrayList<>();
 		for (IMendixObject object : objects.values()) {
-			for (IMendixObjectMember<?> member : object.getMembers(getContext()).values()) {
-				Object value = member.getValue(getContext());
+			for (IMendixObjectMember<?> member : object.getMembers(system).values()) {
+				Object value = member.getValue(system);
 				if (value instanceof IMendixIdentifier) {
 					refIds.add((IMendixIdentifier) value);
 				}
 			}
 		}
 		if (!refIds.isEmpty()) {
-			for (IMendixObject object : Core.retrieveIdList(getContext(), refIds)) {
+			for (IMendixObject object : Core.retrieveIdList(system, refIds)) {
 				referenced.put(object.getId().toLong(), object);
 			}
 		}
@@ -115,7 +118,7 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 				result.setValue(getContext(), "FileCreated", file.created);
 				result.setValue(getContext(), "FileChanged", file.changed);
 				result.setValue(getContext(), "ObjectId", Long.toString(file.id));
-				result.setValue(getContext(), "OtherAttributes", describe(objects.get(file.id), referenced));
+				result.setValue(getContext(), "OtherAttributes", describe(system, objects.get(file.id), referenced));
 			}
 			if (unref != null) {
 				result.setValue(getContext(), "UnreferencedState", unref.state);
@@ -216,20 +219,20 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 	}
 
 	/** Lists the object's own attributes (for example Photo.Title), without file contents. */
-	private String describe(IMendixObject object, Map<Long, IMendixObject> referenced) {
+	private static String describe(IContext system, IMendixObject object, Map<Long, IMendixObject> referenced) {
 		if (object == null) {
 			return "";
 		}
 		Map<String, String> values = new LinkedHashMap<>();
-		for (Map.Entry<String, ? extends IMendixObjectMember<?>> member : object.getMembers(getContext()).entrySet()) {
+		for (Map.Entry<String, ? extends IMendixObjectMember<?>> member : object.getMembers(system).entrySet()) {
 			if (SKIPPED_MEMBERS.contains(member.getKey())) {
 				continue;
 			}
-			Object value = member.getValue().getValue(getContext());
+			Object value = member.getValue().getValue(system);
 			if (value instanceof IMendixIdentifier) {
 				IMendixObject target = referenced.get(((IMendixIdentifier) value).toLong());
 				if (target != null) {
-					Object name = target.hasMember("Name") ? target.getValue(getContext(), "Name") : null;
+					Object name = target.hasMember("Name") ? target.getValue(system, "Name") : null;
 					values.put(member.getKey(), target.getType() + (name != null ? " '" + name + "'" : "") + " (id " + target.getId().toLong() + ")");
 				}
 				continue;

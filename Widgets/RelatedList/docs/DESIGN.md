@@ -31,11 +31,11 @@ The cell widget has **no list data source at all** (tested in the XML spec), so 
 
 ### Why two widgets in one mpk
 
-A widget cannot be configured once and shared, and a data source property makes a request per widget instance. The loader owns the only list data source; the cell only reads. The tools build one widget per package, so `rollup.config.mjs` adds the second widget's bundles (amd, es, editor config, editor preview) to the same output folder and the same `.mpk`. `npm run build` produces `dist/1.0.0/fuzzy.RelatedList.mpk` with both widgets (`fuzzy.relatedlist.RelatedList` and `fuzzy.relatedlist.RelatedListLoader`).
+A widget cannot be configured once and shared, and a data source property makes a request per widget instance. The loader owns the only list data source; the cell only reads. The tools build one widget per package, so `rollup.config.mjs` adds the second widget's bundles (amd, es, editor config, editor preview) to the same output folder and the same `.mpk`. `npm run build` produces `dist/1.0.0/mxdevease.RelatedList.mpk` with both widgets (`mxdevease.relatedlist.RelatedList` and `mxdevease.relatedlist.RelatedListLoader`).
 
 ### The store lives on `globalThis`
 
-Mendix loads every widget as its own bundle, so `store/relatedStore.ts` is compiled into both widget files. A module level `Map` would exist twice and the loader would never see the cells. The registry is therefore stored on `globalThis` under `Symbol.for("fuzzy.relatedlist.registry")` with a version number. A test loads the module twice with `jest.isolateModules` and checks that both copies see the same registrations.
+Mendix loads every widget as its own bundle, so `store/relatedStore.ts` is compiled into both widget files. A module level `Map` would exist twice and the loader would never see the cells. The registry is therefore stored on `globalThis` under `Symbol.for("mxdevease.relatedlist.registry")` with a version number. A test loads the module twice with `jest.isolateModules` and checks that both copies see the same registrations.
 
 ## Linking a child to its row
 
@@ -97,6 +97,8 @@ The same loader works from the side of the reference set:
 - `moreText` is a plain string with `{count}`: a text template cannot hold a client side placeholder. It is therefore not translatable via Studio Pro translations.
 - `maxChildren` (default 2000) is the single request's limit. No paging of the child list: one request per grid page is the goal.
 - The loader keeps the data of the current set of rows only (a new publish replaces the old). Going back to a page reloads it (one request).
+- After an answer the loader groups the current items again after every render. Mendix refreshes the data source itself when a child is committed or deleted with refresh in client; the store ignores a publish without changes, so this causes no extra render and no request. While the data source reloads, the cells keep the old text.
+- A row that is missing from Row options is remembered and loaded as soon as Row options contains it.
 
 ## Tests
 

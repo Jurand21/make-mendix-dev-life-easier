@@ -8,8 +8,8 @@ The package has two widgets:
 
 | Widget | Id | Where |
 | --- | --- | --- |
-| Related List Loader | `fuzzy.relatedlist.RelatedListLoader` | once on the page, for example above the grid. Shows nothing. |
-| Related List | `fuzzy.relatedlist.RelatedList` | in a Data Grid 2 custom content column. One per row, but without a data source. |
+| Related List Loader | `mxdevease.relatedlist.RelatedListLoader` | once on the page, for example above the grid. Shows nothing. |
+| Related List | `mxdevease.relatedlist.RelatedList` | in a Data Grid 2 custom content column. One per row, but without a data source. |
 
 ## Why not a data source in the column
 
@@ -69,6 +69,7 @@ See [docs/PROPERTIES-LAYOUT.md](docs/PROPERTIES-LAYOUT.md) for the full list. In
 - The filter grows with the page size (50 rows: 50 terms). Use a reasonable page size.
 - A reference set read per child may be slower than a reference (see DESIGN.md).
 - The loader can only be applied to a data source, so editing child objects is out of scope: this widget displays.
+- The cells follow the loader's data source: when Mendix refreshes it after a child is created, changed or deleted, the text changes too, without a request from the widget itself.
 - Several checks need Studio Pro 11.12.6 and a real app: DESIGN.md lists them under "Unverified".
 
 ## Build
@@ -78,10 +79,10 @@ npm install
 npm test            # jest
 npm run lint
 npx tsc --noEmit
-npm run build       # dist/1.0.0/fuzzy.RelatedList.mpk with both widgets
+npm run release     # dist/1.0.0/mxdevease.RelatedList.mpk with both widgets
 npm run demo        # demo/dist
 ```
 
 `rollup.config.mjs` adds the second widget to the build of `@mendix/pluggable-widgets-tools` (which builds one widget per package).
 
-Author: TODO. Licence: Apache-2.0.
+Author: Jurand21. Licence: MIT, see [LICENSE](LICENSE).

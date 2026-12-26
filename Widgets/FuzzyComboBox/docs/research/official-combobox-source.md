@@ -5,6 +5,8 @@ Analysed: tag `combobox-web-v2.5.0` (classic "selector class" architecture, down
 
 Important: `main` (2.11.x) is a MobX + brandi rewrite (`src/core/*`, openspec change `combobox-mobx-rewrite`). Behaviour stays the same, but code locations differ. Downshift is still ^7.6.2 on main.
 
+The quoted code snippets are from `mendix/web-widgets`, Copyright Mendix Technology BV, Apache License 2.0. They are here as notes; the widget does not contain them.
+
 ---
 
 ## 1. Architecture

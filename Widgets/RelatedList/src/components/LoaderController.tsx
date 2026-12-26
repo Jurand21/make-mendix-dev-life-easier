@@ -25,6 +25,10 @@ interface Pending {
 interface Control {
     limitApplied: boolean;
     pending: Pending | undefined;
+    /** The request that was answered last. Its rows are grouped again when the child objects change. */
+    answered: Pending | undefined;
+    /** Rows of the last request that Row options did not contain (yet), for example a row that was just created. */
+    missing: ReadonlySet<string>;
     timer: ReturnType<typeof setTimeout> | undefined;
 }
 
@@ -100,10 +104,28 @@ export function LoaderController({ builders, ...props }: Props & { builders: Fil
     const name = props.loaderName.trim() || "default";
     const store = useMemo(() => getStore(name), [name]);
     const latest = useRef(props);
-    const control = useRef<Control>({ limitApplied: false, pending: undefined, timer: undefined });
+    const control = useRef<Control>({
+        limitApplied: false,
+        pending: undefined,
+        answered: undefined,
+        missing: new Set(),
+        timer: undefined
+    });
     const run = useRef<() => void>(() => undefined);
     const [status, setStatus] = useState<Status>({ requests: 0, rows: 0, objects: 0, truncated: false });
-    const reportStatus = useCallback((next: Status) => setStatus(next), []);
+    // Keep the same object when nothing changed: the publish step runs after every render and must not cause a new one.
+    const reportStatus = useCallback(
+        (next: Status) =>
+            setStatus(old =>
+                old.requests === next.requests &&
+                old.rows === next.rows &&
+                old.objects === next.objects &&
+                old.truncated === next.truncated
+                    ? old
+                    : next
+            ),
+        []
+    );
 
     useEffect(() => {
         latest.current = props;
@@ -114,6 +136,8 @@ export function LoaderController({ builders, ...props }: Props & { builders: Fil
         const ctl = control.current;
         ctl.limitApplied = false;
         ctl.pending = undefined;
+        ctl.answered = undefined;
+        ctl.missing = new Set();
         const detach = store.attachLoader();
         const ds: ListValue = latest.current.childSource;
         ds.setLimit(0);
@@ -138,6 +162,7 @@ export function LoaderController({ builders, ...props }: Props & { builders: Fil
             unsubscribe();
             clearTimeout(ctl.timer);
             ctl.pending = undefined;
+            ctl.answered = undefined;
             detach();
         };
         // The loader restarts only when its name changes.
@@ -169,7 +194,7 @@ export function LoaderController({ builders, ...props }: Props & { builders: Fil
         }
     }, [optionsStatus, optionsItems]);
 
-    // After every render: did the data source deliver the answer to our request?
+    // After every render: did the data source deliver the answer to our request, or did the child objects change?
     useEffect(() => {
         publishPending(store, props, control.current, run.current, reportStatus);
     });
@@ -188,7 +213,8 @@ export function LoaderController({ builders, ...props }: Props & { builders: Fil
 
 /**
  * Checks whether the data source answered our request. If so, groups the children per row key and gives the groups
- * to the cells.
+ * to the cells. Without an open request it groups the rows of the last answer again: Mendix refreshes the data source
+ * by itself when a child object is created, changed or deleted, and the cells have to follow. That sends no request.
  */
 export function publishPending(
     store: RelatedStore,
@@ -197,14 +223,18 @@ export function publishPending(
     rerun: () => void,
     onStatus: (status: Status) => void
 ): void {
-    const pending = ctl.pending;
+    const pending = ctl.pending ?? ctl.answered;
     if (!pending) {
         return;
     }
+    const refresh = ctl.pending === undefined;
     const name = store.name;
     const ds = props.childSource;
     if (ds.status === "loading") {
         pending.sawLoading = true;
+        return; // during a refresh the cells keep showing the old data
+    }
+    if (refresh && ds.status !== "available") {
         return;
     }
     if (ds.limit <= 0) {
@@ -222,6 +252,7 @@ export function publishPending(
         return; // some values are still loading: wait for the next props
     }
     ctl.pending = undefined;
+    ctl.answered = pending;
     if (ds.status !== "available") {
         store.warnOnce("unavailable", `Related List Loader "${name}": the data source is unavailable.`);
     }
@@ -250,7 +281,11 @@ export function applyKeys(store: RelatedStore, props: Props, builders: FilterBui
         return; // a request is on its way; the publish step looks again afterwards
     }
     const keys = store.mountedKeys();
-    if (keys.length === 0 || keys.every(key => store.isLoaded(key))) {
+    // A row that Row options did not contain has an empty list. Load it once Row options has it.
+    const optionIds =
+        ctl.missing.size > 0 ? new Set((props.parentOptions?.items ?? []).map(item => String(item.id))) : undefined;
+    const arrived = (key: string): boolean => ctl.missing.has(key) && optionIds?.has(key) === true;
+    if (keys.length === 0 || keys.every(key => store.isLoaded(key) && !arrived(key))) {
         return;
     }
     const link = readLink(props);
@@ -279,6 +314,7 @@ export function applyKeys(store: RelatedStore, props: Props, builders: FilterBui
                 }
                 const byId = new Map((options.items ?? []).map(item => [String(item.id), item] as const));
                 const missing = wanted.filter(key => !byId.has(key));
+                ctl.missing = new Set(missing);
                 if (missing.length > 0) {
                     store.warnOnce(
                         "outside-options",
@@ -289,6 +325,7 @@ export function applyKeys(store: RelatedStore, props: Props, builders: FilterBui
             }
             const filter = buildKeyFilter(builders, link.link, wanted, key => new Big(key), itemFor);
             if (!filter) {
+                ctl.answered = undefined;
                 store.publish(new Map(), wanted);
                 return;
             }

@@ -4,11 +4,15 @@
 !/.gitattributes
 !/README.md
 !/LICENSE
+!/CHANGELOG.md
+!/SECURITY.md
+!/THIRD-PARTY-NOTICES.md
 !/Widgets/
 /Widgets/*
 !/Widgets/FuzzyComboBox/
 !/Widgets/RelatedList/
 !/Widgets/GridExportButton/
+!/Widgets/NotificationCenter/
 !/Widgets/DataGridExport/
 !/TestApps/
 /TestApps/*

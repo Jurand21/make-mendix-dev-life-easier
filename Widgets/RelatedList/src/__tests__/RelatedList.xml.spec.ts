@@ -76,14 +76,14 @@ function texts(document: Document): Array<{ where: string; text: string }> {
 const widgets = [
     {
         file: "RelatedListLoader",
-        id: "fuzzy.relatedlist.RelatedListLoader",
+        id: "mxdevease.relatedlist.RelatedListLoader",
         heading: "Related List Loader",
         tabs: ["General", "Events", "Advanced"],
         system: []
     },
     {
         file: "RelatedList",
-        id: "fuzzy.relatedlist.RelatedList",
+        id: "mxdevease.relatedlist.RelatedList",
         heading: "Related List",
         tabs: ["General", "Display", "Accessibility", "Advanced"],
         system: ["Visibility"]
@@ -97,7 +97,7 @@ describe("package.xml", () => {
         const files = Array.from(doc.getElementsByTagName("widgetFile")).map(e => e.getAttribute("path"));
         expect(files).toEqual(["RelatedList.xml", "RelatedListLoader.xml"]);
         expect(Array.from(doc.getElementsByTagName("file")).map(e => e.getAttribute("path"))).toEqual([
-            "fuzzy/relatedlist"
+            "mxdevease/relatedlist"
         ]);
     });
 });
@@ -111,7 +111,7 @@ describe.each(widgets)("$file.xml", ({ file, id, heading, tabs, system }) => {
         expect(doc.getElementsByTagName("parsererror")).toHaveLength(0);
         expect(doc.documentElement.localName).toBe("widget");
         expect(doc.documentElement.getAttribute("id")).toBe(id);
-        // the id ends with the file name of the bundle: fuzzy/relatedlist/<file>.mjs
+        // the id ends with the file name of the bundle: mxdevease/relatedlist/<file>.mjs
         expect(id.split(".").pop()).toBe(file);
     });
 

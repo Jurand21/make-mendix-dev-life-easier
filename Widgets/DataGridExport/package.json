@@ -2,6 +2,8 @@
   "name": "mendix-gridexport",
   "version": "1.0.0",
   "private": true,
+  "author": "Jurand21",
+  "license": "MIT",
   "description": "Configurable CSV and formatted Excel export for Mendix Data Grid 2 (JavaScript actions).",
   "type": "module",
   "engines": { "node": ">=20" },

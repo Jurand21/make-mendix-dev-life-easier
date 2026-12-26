@@ -27,10 +27,9 @@ installed there, `mendix` typings 11.10), React 19, TypeScript. `package.xml` / 
 state the minimum Studio Pro 11.x version once it is confirmed in Studio Pro, jest + @testing-library/react (bundled with the tools).
 Run tests with `pluggable-widgets-tools test:unit:web`.
 
-- Widget name `EnhancedComboBox`, npm package `enhancedcombobox`, `packagePath` `fuzzy` (placeholder: the
-  organisation namespace must be decided before the first Marketplace release, because changing it
-  later breaks upgrades in apps).
-- License Apache-2.0. `author` left as `TODO`.
+- Widget name `EnhancedComboBox`, npm package `enhancedcombobox`, `packagePath` `mxdevease`.
+  Changing it later breaks upgrades in apps.
+- License MIT, author Jurand21.
 
 ## Files
 

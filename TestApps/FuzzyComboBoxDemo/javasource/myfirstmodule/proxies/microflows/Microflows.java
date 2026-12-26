@@ -54,6 +54,26 @@ public final class Microflows
 			)
 			.execute(context);
 	}
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder aCT_NotificationDemo_ForMeBuilder()
+	{
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("MyFirstModule.ACT_NotificationDemo_ForMe");
+		return builder;
+	}
+
+	public static void aCT_NotificationDemo_ForMe(IContext context)
+	{
+		aCT_NotificationDemo_ForMeBuilder().execute(context);
+	}
+	public static com.mendix.core.actionmanagement.MicroflowCallBuilder aCT_NotificationDemo_ToDemoUserBuilder()
+	{
+		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("MyFirstModule.ACT_NotificationDemo_ToDemoUser");
+		return builder;
+	}
+
+	public static void aCT_NotificationDemo_ToDemoUser(IContext context)
+	{
+		aCT_NotificationDemo_ToDemoUserBuilder().execute(context);
+	}
 	public static com.mendix.core.actionmanagement.MicroflowCallBuilder aSU_City_SeedBuilder()
 	{
 		com.mendix.core.actionmanagement.MicroflowCallBuilder builder = Core.microflowCall("MyFirstModule.ASU_City_Seed");

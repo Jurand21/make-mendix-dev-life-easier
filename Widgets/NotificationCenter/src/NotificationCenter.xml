@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<widget id="mxdevease.notificationcenter.NotificationCenter" pluginWidget="true" needsEntityContext="false" offlineCapable="false" supportedPlatform="Web" xmlns="http://www.mendix.com/widget/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../node_modules/mendix/custom_widget.xsd">
+    <name>Notification Center</name>
+    <description>A bell with the number of unread notifications, a list that opens on click and a pop-up message for every new notification.</description>
+    <studioProCategory>Display</studioProCategory>
+    <properties>
+        <propertyGroup caption="General">
+            <propertyGroup caption="Data source">
+                <property key="notifications" type="datasource" isList="true">
+                    <caption>Notifications</caption>
+                    <description>The notifications of the current user. Use a database source, so the widget can put unread and new notifications first.</description>
+                </property>
+                <property key="titleAttribute" type="attribute" dataSource="notifications" required="true">
+                    <caption>Title</caption>
+                    <description>The first line of a notification.</description>
+                    <attributeTypes>
+                        <attributeType name="String" />
+                    </attributeTypes>
+                </property>
+                <property key="messageAttribute" type="attribute" dataSource="notifications" required="false">
+                    <caption>Message</caption>
+                    <description>The text under the title.</description>
+                    <attributeTypes>
+                        <attributeType name="String" />
+                    </attributeTypes>
+                </property>
+                <property key="typeAttribute" type="attribute" dataSource="notifications" required="false">
+                    <caption>Type</caption>
+                    <description>An enumeration or string with the value Info, Success, Warning or Error. It sets the color and icon. Other values look like Info.</description>
+                    <attributeTypes>
+                        <attributeType name="Enum" />
+                        <attributeType name="String" />
+                    </attributeTypes>
+                </property>
+                <property key="readAttribute" type="attribute" dataSource="notifications" required="true">
+                    <caption>Is read</caption>
+                    <description>True when the user has read the notification.</description>
+                    <attributeTypes>
+                        <attributeType name="Boolean" />
+                    </attributeTypes>
+                </property>
+                <property key="dateAttribute" type="attribute" dataSource="notifications" required="true">
+                    <caption>Created on</caption>
+                    <description>The date and time of the notification. The newest is shown first.</description>
+                    <attributeTypes>
+                        <attributeType name="DateTime" />
+                    </attributeTypes>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Refresh">
+                <property key="refreshSeconds" type="integer" defaultValue="30">
+                    <caption>Refresh every (seconds)</caption>
+                    <description>How often the widget looks for new notifications. 0 turns this off. Nothing is requested while the browser tab is hidden. The shortest interval is 5 seconds.</description>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Conditional visibility">
+                <systemProperty key="Visibility" />
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="List">
+            <propertyGroup caption="Size">
+                <property key="visibleItems" type="integer" defaultValue="5">
+                    <caption>Visible notifications</caption>
+                    <description>How many notifications are visible at once. The user scrolls to see the rest. 0 uses all the free space in the window.</description>
+                </property>
+                <property key="maxItems" type="integer" defaultValue="50">
+                    <caption>Maximum notifications</caption>
+                    <description>The most notifications that are loaded. Unread notifications come first.</description>
+                </property>
+                <property key="listWidth" type="integer" defaultValue="360">
+                    <caption>Width (pixels)</caption>
+                    <description>The width of the list. On a narrow screen the list is never wider than the window.</description>
+                </property>
+                <property key="listMaxHeight" type="integer" defaultValue="0">
+                    <caption>Maximum height (pixels)</caption>
+                    <description>An extra limit for the whole list, useful when messages are long. 0 is no extra limit. The list never goes outside the window.</description>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Position">
+                <property key="listPosition" type="enumeration" defaultValue="belowLeft">
+                    <caption>Position</caption>
+                    <description>Where the list opens, seen from the bell. When there is too little space, it opens on the other side.</description>
+                    <enumerationValues>
+                        <enumerationValue key="belowLeft">Below, to the left</enumerationValue>
+                        <enumerationValue key="belowRight">Below, to the right</enumerationValue>
+                        <enumerationValue key="aboveLeft">Above, to the left</enumerationValue>
+                        <enumerationValue key="aboveRight">Above, to the right</enumerationValue>
+                    </enumerationValues>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Pop-up">
+            <propertyGroup caption="Pop-up messages">
+                <property key="showToasts" type="boolean" defaultValue="true">
+                    <caption>Show pop-ups</caption>
+                    <description>Shows a short message at the edge of the window when a new notification arrives.</description>
+                </property>
+                <property key="toastPosition" type="enumeration" defaultValue="topRight">
+                    <caption>Position</caption>
+                    <description>The place in the window for the pop-up messages.</description>
+                    <enumerationValues>
+                        <enumerationValue key="topRight">Top right</enumerationValue>
+                        <enumerationValue key="topCenter">Top center</enumerationValue>
+                        <enumerationValue key="topLeft">Top left</enumerationValue>
+                        <enumerationValue key="bottomRight">Bottom right</enumerationValue>
+                        <enumerationValue key="bottomCenter">Bottom center</enumerationValue>
+                        <enumerationValue key="bottomLeft">Bottom left</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="toastOffset" type="integer" defaultValue="16">
+                    <caption>Distance from top or bottom (pixels)</caption>
+                    <description>Use a larger number to keep the messages clear of the page header and the bell.</description>
+                </property>
+                <property key="maxToasts" type="integer" defaultValue="3">
+                    <caption>Maximum pop-ups</caption>
+                    <description>How many messages are visible at once. A newer message replaces the oldest one. All of them stay in the list.</description>
+                </property>
+                <property key="toastSeconds" type="integer" defaultValue="6">
+                    <caption>Hide after (seconds)</caption>
+                    <description>0 keeps a message until the user closes it.</description>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Events">
+            <propertyGroup caption="Events">
+                <property key="onItemClick" type="action" dataSource="notifications" required="false">
+                    <caption>On notification click</caption>
+                    <description>Runs with the clicked notification, for example a microflow that marks it as read or opens a page.</description>
+                </property>
+                <property key="onMarkAllRead" type="action" required="false">
+                    <caption>On mark all as read</caption>
+                    <description>Runs when the user clicks Mark all as read. The button is hidden when this is empty.</description>
+                </property>
+                <property key="closeOnClick" type="boolean" defaultValue="false">
+                    <caption>Close list on click</caption>
+                    <description>Closes the list after a click on a notification. Use it when the click opens a page.</description>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Texts">
+            <propertyGroup caption="Texts">
+                <property key="headerText" type="textTemplate" required="false">
+                    <caption>Header</caption>
+                    <description>The title of the list, also read by screen readers for the bell.</description>
+                    <translations>
+                        <translation lang="en_US">Notifications</translation>
+                        <translation lang="pl_PL">Powiadomienia</translation>
+                    </translations>
+                </property>
+                <property key="emptyText" type="textTemplate" required="false">
+                    <caption>Empty list</caption>
+                    <description>Shown when there are no notifications.</description>
+                    <translations>
+                        <translation lang="en_US">No notifications</translation>
+                        <translation lang="pl_PL">Brak powiadomień</translation>
+                    </translations>
+                </property>
+                <property key="markAllText" type="textTemplate" required="false">
+                    <caption>Mark all as read</caption>
+                    <description>The button above the list.</description>
+                    <translations>
+                        <translation lang="en_US">Mark all as read</translation>
+                        <translation lang="pl_PL">Oznacz wszystkie jako przeczytane</translation>
+                    </translations>
+                </property>
+                <property key="unreadText" type="textTemplate" required="false">
+                    <caption>Unread</caption>
+                    <description>Read by screen readers for the count and for unread notifications.</description>
+                    <translations>
+                        <translation lang="en_US">unread</translation>
+                        <translation lang="pl_PL">nieprzeczytane</translation>
+                    </translations>
+                </property>
+                <property key="closeText" type="textTemplate" required="false">
+                    <caption>Close</caption>
+                    <description>Read by screen readers for the button that closes a pop-up message.</description>
+                    <translations>
+                        <translation lang="en_US">Close</translation>
+                        <translation lang="pl_PL">Zamknij</translation>
+                    </translations>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+    </properties>
+</widget>

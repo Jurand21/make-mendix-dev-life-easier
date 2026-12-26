@@ -158,7 +158,7 @@ Both can live side by side.
 - The grid's own progress/cancel overlay is shown while rows are read, as with the built-in export. The actions themselves show no alert.
 - Include/exclude work on captions, which are language dependent; if the grid caption is translated, the list must match the displayed caption.
 - Windows-1250 / ISO-8859-2 CSV encodings are not provided (UTF-8 with BOM covers current Excel).
-- Verified with unit tests, a fake grid and openpyxl; not yet run inside a real Mendix app and not opened in Microsoft Excel (see below).
+- Verified with unit tests, a fake grid and openpyxl; the same library was run in a real Mendix app through the Grid Export Button. The JavaScript actions themselves were not run in an app yet and no file was opened in Microsoft Excel.
 
 ## Development
 
@@ -168,10 +168,10 @@ npm run build     # src/lib -> dist/javascriptsource/gridexport/actions/*.js
 npm run sample    # writes samples/sample.csv and samples/sample.xlsx
 ```
 
-- `src/lib/*.js` is the source (ES modules). `scripts/build.mjs` inlines the needed modules into the `EXTRA CODE` block of each action. `src/actions/specs.mjs` is the single source of the action signatures (also exported to `docs/action-specs.json`).
+- `src/lib/*.js` is the source (ES modules), also for the Grid Export Button widget. After a change run `npm run sync:lib` in `../GridExportButton`; its tests and build fail when the copies differ. `scripts/build.mjs` inlines the needed modules into the `EXTRA CODE` block of each action. `src/actions/specs.mjs` is the single source of the action signatures (also exported to `docs/action-specs.json`).
 - Data flow: `controller.exportData(handler, {withHeaders: true, limit: 200})` from `window["com.mendix.widgets.web.datagrid.export"].get(name)`; events `headers` (`{name, type}`), `data` (rows of cells `{t, v, z}`), `end`, `abort`.
 - Dates arrive with the wall clock in the **UTC** fields of the `Date` (the grid re-anchors them), so all date handling uses UTC getters.
 
 ## Licence
 
-No third-party code is included. Free for you to use and change.
+MIT, see [LICENSE](../../LICENSE). No third-party code is included.

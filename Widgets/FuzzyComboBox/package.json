@@ -3,18 +3,18 @@
   "widgetName": "EnhancedComboBox",
   "version": "1.0.0",
   "description": "Combo box with fuzzy search that tolerates typos, missing diacritics and abbreviations.",
-  "copyright": "© Mendix Technology BV 2026. All rights reserved.",
-  "author": "TODO",
+  "copyright": "Copyright (c) 2026 Jurand21",
+  "author": "Jurand21",
   "engines": {
     "node": ">=16"
   },
-  "license": "Apache-2.0",
+  "license": "MIT",
   "config": {
     "projectPath": "./tests/testProject",
     "mendixHost": "http://localhost:8080",
     "developmentPort": 3000
   },
-  "packagePath": "fuzzy",
+  "packagePath": "mxdevease",
   "scripts": {
     "start": "pluggable-widgets-tools start:server",
     "dev": "pluggable-widgets-tools start:web",
@@ -25,7 +25,8 @@
     "demo": "node demo/build.mjs",
     "demo:serve": "node demo/serve.mjs",
     "prerelease": "npm run lint",
-    "release": "pluggable-widgets-tools release:web"
+    "release": "pluggable-widgets-tools release:web",
+    "postrelease": "node scripts/add-license.mjs"
   },
   "devDependencies": {
     "@mendix/pluggable-widgets-tools": "^11.6.0",

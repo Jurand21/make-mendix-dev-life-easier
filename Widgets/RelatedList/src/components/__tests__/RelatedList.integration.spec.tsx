@@ -1,6 +1,13 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ReactElement } from "react";
-import { FakeChild, FakeDataSource, fakeBuilders, makeCellProps, makeLoaderProps } from "../../__tests__/helpers";
+import {
+    FakeChild,
+    FakeDataSource,
+    fakeBuilders,
+    makeCellProps,
+    makeLoaderProps,
+    rowItem
+} from "../../__tests__/helpers";
 import type { RelatedListLoaderContainerProps } from "../../../typings/RelatedListLoaderProps";
 import type { RelatedListContainerProps } from "../../../typings/RelatedListProps";
 import { getStore } from "../../store/relatedStore";
@@ -499,5 +506,85 @@ describe("Related List loader and cells", () => {
         rerender(<Page ds={ds} keys={["p1"]} loader={{ showStatus: true }} />);
         await tick();
         expect(screen.getByRole("status").textContent).toContain("1 request(s), 1 row(s), 6 object(s)");
+    });
+
+    describe("when the data changes while the grid stays on the same page", () => {
+        async function loaded(loader?: Partial<RelatedListLoaderContainerProps>): Promise<{
+            ds: FakeDataSource;
+            show: (all: FakeChild[]) => Promise<void>;
+        }> {
+            const ds = new FakeDataSource();
+            const { rerender } = render(<Page ds={ds} keys={["p1"]} loader={loader} />);
+            await tick();
+            const show = async (all: FakeChild[]): Promise<void> => {
+                rerender(<Page ds={ds} keys={["p1"]} all={all} loader={loader} />);
+                await tick();
+            };
+            answer(ds);
+            await show(children);
+            expect(document.body.textContent).toContain("Delivery 1, Delivery 11");
+            return { ds, show };
+        }
+
+        it("shows edited, new and deleted children without a request of its own", async () => {
+            const { ds, show } = await loaded();
+            const edited = children.map(c => (c.id === "c1" ? { ...c, caption: "Edited" } : c));
+            answer(ds, edited);
+            await show(edited);
+            expect(document.body.textContent).toContain("Edited, Delivery 11");
+
+            const added = [...edited, { id: "new", parents: ["p1"], caption: "Added" }];
+            answer(ds, added);
+            await show(added);
+            expect(document.body.textContent).toContain("Delivery 51, Added");
+
+            const none = added.filter(c => !c.parents.includes("p1"));
+            answer(ds, none);
+            await show(none);
+            expect(document.body.textContent).toBe("");
+            expect(ds.requests).toBe(1);
+        });
+
+        it("keeps the old text while the data source reloads", async () => {
+            const { ds, show } = await loaded();
+            ds.status = "loading";
+            ds.items = undefined;
+            await show(children);
+            expect(document.body.textContent).toContain("Delivery 1, Delivery 11");
+        });
+
+        it("does not render in a loop when the status line is on", async () => {
+            const { ds, show } = await loaded({ showStatus: true });
+            const added = [...children, { id: "new", parents: ["p1"], caption: "Added" }];
+            answer(ds, added);
+            await show(added);
+            expect(screen.getByRole("status").textContent).toContain("1 request(s), 1 row(s), 7 object(s)");
+        });
+    });
+
+    it("loads a new row once Row options contains it", async () => {
+        const ds = new FakeDataSource();
+        jest.spyOn(console, "warn").mockImplementation(() => undefined);
+        const options = (ids: string[]): Partial<RelatedListLoaderContainerProps> => ({
+            parentOptions: { status: "available", items: ids.map(rowItem), setLimit: () => undefined } as never
+        });
+        const before = options(["p1"]);
+        const { rerender } = render(<Page ds={ds} keys={["p1", "p2"]} loader={before} />);
+        await tick();
+        answer(ds);
+        rerender(<Page ds={ds} keys={["p1", "p2"]} loader={before} />);
+        await tick();
+        expect(document.body.textContent).not.toContain("Delivery 2,");
+        expect(ds.requests).toBe(1);
+
+        const after = options(["p1", "p2"]);
+        rerender(<Page ds={ds} keys={["p1", "p2"]} loader={after} />);
+        await tick();
+        expect(ds.requests).toBe(2);
+        answer(ds);
+        rerender(<Page ds={ds} keys={["p1", "p2"]} loader={after} />);
+        await tick();
+        expect(document.body.textContent).toContain("Delivery 2, Delivery 12");
+        expect(ds.requests).toBe(2);
     });
 });

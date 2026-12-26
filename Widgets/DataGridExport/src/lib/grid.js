@@ -15,7 +15,9 @@ export function collectGridData(datagridName, options = {}, win = globalThis.win
     const { maxRows = 0, chunkSize = DEFAULT_CHUNK_SIZE, fileName = "", sheetName = "" } = options;
     const name = String(datagridName ?? "").trim();
     if (name === "") {
-        throw new Error("GridExport: parameter datagridName is empty. Pass the Name property of the Data Grid 2 widget.");
+        throw new Error(
+            "GridExport: parameter datagridName is empty. Pass the Name property of the Data Grid 2 widget."
+        );
     }
     const registry = win && win[REGISTRY_NAME];
     if (!registry || typeof registry.get !== "function") {

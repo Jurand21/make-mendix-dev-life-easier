@@ -5,7 +5,7 @@
             <widgetFile path="EnhancedComboBox.xml" />
         </widgetFiles>
         <files>
-            <file path="fuzzy/enhancedcombobox" />
+            <file path="mxdevease/enhancedcombobox" />
         </files>
     </clientModule>
 </package>

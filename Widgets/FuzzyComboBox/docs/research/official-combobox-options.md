@@ -3,7 +3,7 @@
 Sources:
 - Widget XML from the official mpk: a local scratch folder (cb-official\x\Combobox.xml, not in the repo) (authoritative for keys, groups, defaults).
 - Docs: https://docs.mendix.com/appstore/widgets/combobox/ (current docs describe newer versions than 2.5.0, e.g. 2.8.0 / 2.9.0 notes; flagged below).
-- Our widget: `Z:\PROJECTS\MENDIX\Widgets\FuzzyComboBox\src\EnhancedComboBox.xml` (key `fuzzy.enhancedcombobox.EnhancedComboBox`).
+- Our widget: `Widgets/FuzzyComboBox/src/EnhancedComboBox.xml` (key `mxdevease.enhancedcombobox.EnhancedComboBox`).
 
 Legend for "Ours": yes / partial / no, plus our key. "Req" = required in XML (default of the XML schema when attribute is missing: properties are required unless `required="false"`; only explicit values are shown, "(implicit)" = not stated in XML).
 Visibility of properties in Studio Pro is conditional (the mpk has a runtime `editorConfig` that hides properties by Source/Type). The XML itself does not contain these rules; the "Applies to" column is derived from key naming + the docs.

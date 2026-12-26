@@ -5,7 +5,7 @@
             <widgetFile path="GridExportButton.xml" />
         </widgetFiles>
         <files>
-            <file path="fuzzy/gridexportbutton" />
+            <file path="mxdevease/gridexportbutton" />
         </files>
     </clientModule>
 </package>

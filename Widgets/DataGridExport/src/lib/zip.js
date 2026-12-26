@@ -35,7 +35,8 @@ export function createZip(files, when = new Date()) {
     }));
     let total = 22;
     for (const e of entries) total += 30 + e.name.length + e.data.length + 46 + e.name.length;
-    if (total > 0xfffffff0 || entries.length > 0xffff) throw new Error("GridExport: the export is too large for a ZIP/XLSX file (4 GB limit).");
+    if (total > 0xfffffff0 || entries.length > 0xffff)
+        throw new Error("GridExport: the export is too large for a ZIP/XLSX file (4 GB limit).");
 
     const out = new Uint8Array(total);
     const view = new DataView(out.buffer);

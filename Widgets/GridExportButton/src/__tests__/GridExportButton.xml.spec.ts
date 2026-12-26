@@ -31,7 +31,7 @@ function tabs(): Array<{ caption: string; groups: Array<{ caption: string; keys:
 describe("GridExportButton.xml", () => {
     it("is well-formed with the expected widget id", () => {
         expect(doc.getElementsByTagName("parsererror")).toHaveLength(0);
-        expect(doc.documentElement.getAttribute("id")).toBe("fuzzy.gridexportbutton.GridExportButton");
+        expect(doc.documentElement.getAttribute("id")).toBe("mxdevease.gridexportbutton.GridExportButton");
     });
 
     it("validates against mendix/custom_widget.xsd structure: known property types only", () => {
@@ -121,7 +121,7 @@ describe("GridExportButton.xml", () => {
             "GridExportButton.xml"
         ]);
         expect(Array.from(pkg.getElementsByTagName("file")).map(e => e.getAttribute("path"))).toEqual([
-            "fuzzy/gridexportbutton"
+            "mxdevease/gridexportbutton"
         ]);
     });
 });

@@ -6,7 +6,7 @@
             <widgetFile path="RelatedListLoader.xml" />
         </widgetFiles>
         <files>
-            <file path="fuzzy/relatedlist" />
+            <file path="mxdevease/relatedlist" />
         </files>
     </clientModule>
 </package>

@@ -249,7 +249,7 @@ Pluggable widgets cannot ship Atlas design properties inside the `.mpk`. Atlas r
 
 ```json
 {
-    "fuzzy.enhancedcombobox.EnhancedComboBox": [
+    "mxdevease.enhancedcombobox.EnhancedComboBox": [
         {
             "name": "Hide background",
             "type": "Toggle",
@@ -500,14 +500,13 @@ A visually hidden live region (`role="status"`, `aria-live="polite"`) announces,
 npm install
 npm test          # unit tests (jest, via pluggable-widgets-tools)
 npm run lint
-npm run build     # produces dist/<version>/fuzzy.EnhancedComboBox.mpk
+npm run release   # produces dist/<version>/mxdevease.EnhancedComboBox.mpk
 npm run demo      # bundles demo/ without Mendix into demo/dist
 npm run demo:serve  # serves demo/ on http://localhost:5180
 ```
 
-The package namespace (`fuzzy`) is a placeholder. Decide the final organisation namespace before the first
-Marketplace release, because changing it later breaks upgrades in existing apps. `author` in `package.json` is `TODO`.
+The package namespace is `mxdevease`. Do not change it: a new widget ID breaks every page that already uses the widget.
 
 ## License
 
-Apache-2.0.
+MIT, see [LICENSE](LICENSE).
