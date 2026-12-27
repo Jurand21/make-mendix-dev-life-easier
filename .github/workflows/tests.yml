@@ -1,0 +1,67 @@
+# Runs on every pull request and on every push to main.
+# Each widget is checked in its own job, so the failing one is easy to see.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The checks only read the code. They get no secrets and cannot change the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  widget:
+    name: ${{ matrix.widget }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        widget: [FuzzyComboBox, RelatedList, GridExportButton, NotificationCenter]
+    defaults:
+      run:
+        working-directory: Widgets/${{ matrix.widget }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Widgets/${{ matrix.widget }}/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Test
+        run: npm test
+      # Also runs the code style check (lint).
+      - name: Build the package
+        run: npm run release
+
+  export-library:
+    name: DataGridExport
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Widgets/DataGridExport
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Test
+        run: npm test
+      # npm test builds dist again, so a difference here means that somebody forgot to commit it.
+      - name: Check that dist is up to date
+        run: git diff --exit-code -- dist

@@ -23,7 +23,7 @@ If this saves you some time too, great. **Take it, use it and tell me what to im
 
 ## Install
 
-Take the `mxdevease.*.mpk` file you need from [`TestApps/DevToolkitDemo/widgets`](TestApps/DevToolkitDemo/widgets), copy it into the `widgets` folder of your app and **press F4** (Synchronize App Directory) in Studio Pro. When you replace an older version, right-click the widget on the page and choose **Update widget**.
+Download the `mxdevease.*.mpk` file you need from [Releases](https://github.com/Jurand21/make-mendix-dev-life-easier/releases), copy it into the `widgets` folder of your app and **press F4** (Synchronize App Directory) in Studio Pro. When you replace an older version, right-click the widget on the page and choose **Update widget**.
 
 ## Build a widget
 
