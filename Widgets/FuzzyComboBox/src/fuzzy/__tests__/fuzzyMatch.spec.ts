@@ -112,3 +112,15 @@ describe("fuzzyMatch", () => {
         expect(fuzzyMatch("warxxxwa", "Warszawa", "loose")).not.toBeNull();
     });
 });
+
+describe("fuzzyMatch with German \u00df and Korean", () => {
+    it("matches \u00df and ss as the same spelling, also in strict mode", () => {
+        expect(fuzzyMatch("strasse", "Hauptstra\u00dfe 5", "normal")).not.toBeNull();
+        expect(fuzzyMatch("strasse", "Stra\u00dfe", "strict")?.score).toBe(1.05);
+        expect(fuzzyMatch("stra\u00dfe", "Strasse", "strict")?.score).toBe(1.05);
+    });
+    it("does not match Korean syllables that only share the first consonant", () => {
+        expect(fuzzyMatch("\ud55c", "\ud638\ub791\uc774", "normal")).toBeNull();
+        expect(fuzzyMatch("\ud55c\uad6d", "\ud55c\uad6d\uc5b4", "normal")).not.toBeNull();
+    });
+});

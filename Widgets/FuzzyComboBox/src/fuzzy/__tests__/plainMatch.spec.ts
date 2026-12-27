@@ -41,3 +41,18 @@ describe("rankPlain", () => {
         expect(rankPlain("", items, text, "contains", 2).map(r => r.item)).toEqual(["Poland", "Portugal"]);
     });
 });
+
+describe("plainMatch with German \u00df and Korean", () => {
+    it("finds \u00df for a query written with ss, and ss for a query written with \u00df", () => {
+        expect(plainMatch("strasse", "Hauptstra\u00dfe 5", "contains")).toEqual({ score: 1, ranges: [[5, 11]] });
+        expect(plainMatch("stra\u00dfe", "Hauptstrasse 5", "contains")).toEqual({ score: 1, ranges: [[5, 12]] });
+        expect(plainMatch("gross", "Gro\u00df", "startsWith")).toBeDefined();
+    });
+    it("does not treat ss as s in a text without \u00df", () => {
+        expect(plainMatch("massa", "Masa", "contains")).toBeUndefined();
+    });
+    it("does not match Korean syllables that only share the first consonant", () => {
+        expect(plainMatch("\ud55c", "\ud638\ub791\uc774", "contains")).toBeUndefined();
+        expect(plainMatch("\ud55c\uad6d", "\ud55c\uad6d\uc5b4", "contains")).toBeDefined();
+    });
+});

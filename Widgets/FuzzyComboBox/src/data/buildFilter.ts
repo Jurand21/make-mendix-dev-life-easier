@@ -148,6 +148,68 @@ export function buildSearchFilter<C>(
     return join<C>(builders.and, perToken);
 }
 
+/**
+ * Cuts a word into pieces that each stay within the variant budget. A long word can then be searched whole:
+ * every piece gets its own spelling variants, and the row must contain all pieces.
+ */
+export function wordPieces(token: string, max: number = MAX_VARIANTS): string[] {
+    const pieces: string[] = [];
+    let piece = "";
+    let count = 1;
+    for (const c of Array.from(token)) {
+        const forms = letterForms(c).length;
+        if (piece !== "" && count * forms > max) {
+            pieces.push(piece);
+            piece = "";
+            count = 1;
+        }
+        piece += c;
+        count *= forms;
+    }
+    if (piece !== "") {
+        pieces.push(piece);
+    }
+    return pieces;
+}
+
+/**
+ * The narrow filter for whole words. It is used when the short prefix filter finds more rows than can be loaded.
+ * Per word: OR across attributes of `contains(attribute, word)`. With `diacriticVariants` the word is cut into
+ * pieces (see `wordPieces`) and the attribute must contain a spelling variant of every piece. Every row that
+ * contains the whole word (in any accented spelling) passes, so no exact match is lost.
+ */
+export function buildWholeWordFilter<C>(
+    builders: FilterBuilders<C>,
+    query: string,
+    attributes: readonly SearchableAttribute[],
+    options: SearchFilterOptions = {}
+): C | undefined {
+    const usable = filterableAttributes(attributes);
+    const tokens = searchTokens(query, 0);
+    if (usable.length === 0 || tokens.length === 0) {
+        return undefined;
+    }
+    const perToken = tokens.map((token, tokenIndex) => {
+        const pieces = options.diacriticVariants ? wordPieces(token) : [token];
+        const perAttribute = usable.map(a => {
+            const perPiece = pieces.map((piece, pieceIndex) => {
+                const literals = options.diacriticVariants ? tokenVariants(piece) : [piece];
+                const fn =
+                    tokenIndex === 0 && pieceIndex === 0 && options.firstTokenStartsWith && builders.startsWith
+                        ? builders.startsWith
+                        : builders.contains;
+                const conditions = literals.map(literal =>
+                    call<C>(fn, call(builders.attribute, a.id), call(builders.literal, literal))
+                );
+                return join<C>(builders.or, conditions) as C;
+            });
+            return join<C>(builders.and, perPiece) as C;
+        });
+        return join<C>(builders.or, perAttribute) as C;
+    });
+    return join<C>(builders.and, perToken);
+}
+
 /** `equals(attribute(id), literal(value))`, used to find the current value of a database source. */
 export function buildLookupFilter<C>(
     builders: FilterBuilders<C>,

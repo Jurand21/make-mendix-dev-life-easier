@@ -1,10 +1,12 @@
 import {
     buildLookupFilter,
     buildSearchFilter,
+    buildWholeWordFilter,
     filterableAttributes,
     filterKey,
     searchTokens,
-    tokenVariants
+    tokenVariants,
+    wordPieces
 } from "../buildFilter";
 import { attr, fakeBuilders } from "./helpers";
 
@@ -138,5 +140,52 @@ describe("buildSearchFilter with diacritic variants", () => {
     it("keeps a typed diacritic", () => {
         const f = buildSearchFilter(fakeBuilders, "łod", [attr("a")], 3, { diacriticVariants: true });
         expect(lits(f).every(l => l.startsWith("ł"))).toBe(true);
+    });
+});
+
+describe("buildWholeWordFilter", () => {
+    it("searches the whole words when variants are off", () => {
+        expect(buildWholeWordFilter(fakeBuilders, "Warszawa", [attr("a")])).toEqual({
+            contains: [{ attr: "a" }, { lit: "warszawa" }]
+        });
+        expect(buildWholeWordFilter(fakeBuilders, "nowy targ", [attr("a"), attr("b")])).toEqual({
+            and: [
+                {
+                    or: [{ contains: [{ attr: "a" }, { lit: "nowy" }] }, { contains: [{ attr: "b" }, { lit: "nowy" }] }]
+                },
+                { or: [{ contains: [{ attr: "a" }, { lit: "targ" }] }, { contains: [{ attr: "b" }, { lit: "targ" }] }] }
+            ]
+        });
+    });
+    it("returns undefined when there is nothing to search", () => {
+        expect(buildWholeWordFilter(fakeBuilders, "  ", [attr("a")])).toBeUndefined();
+        expect(buildWholeWordFilter(fakeBuilders, "abc", [attr("a", false)])).toBeUndefined();
+    });
+    it("cuts a word into pieces that stay within the variant budget and keeps every letter", () => {
+        for (const word of ["warszawa", "lodzkie", "zzzzzz", "x", "konstantynopolitanczykowianeczka"]) {
+            const pieces = wordPieces(word);
+            expect(pieces.join("")).toBe(word);
+            for (const piece of pieces) {
+                expect(tokenVariants(piece).length).toBeLessThanOrEqual(32);
+                // No letter is dropped from a piece.
+                expect(tokenVariants(piece).every(v => Array.from(v).length === Array.from(piece).length)).toBe(true);
+            }
+        }
+    });
+    it("with variants: the attribute must contain a spelling of every piece of the word", () => {
+        const f = buildWholeWordFilter(fakeBuilders, "lodzkie", [attr("a")], { diacriticVariants: true }) as {
+            and: Array<{ or?: Array<{ contains: [unknown, { lit: string }] }> }>;
+        };
+        const pieces = wordPieces("lodzkie");
+        expect(pieces.length).toBeGreaterThan(1);
+        expect(f.and).toHaveLength(pieces.length);
+        const first = (f.and[0].or ?? []).map(c => c.contains[1].lit);
+        expect(first).toEqual(expect.arrayContaining(["lod", "\u0142\u00f3d"]));
+    });
+    it("starts with: only the first piece of the first word uses startsWith", () => {
+        const f = buildWholeWordFilter(fakeBuilders, "nowy targ", [attr("a")], { firstTokenStartsWith: true });
+        expect(f).toEqual({
+            and: [{ startsWith: [{ attr: "a" }, { lit: "nowy" }] }, { contains: [{ attr: "a" }, { lit: "targ" }] }]
+        });
     });
 });

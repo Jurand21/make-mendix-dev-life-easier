@@ -250,12 +250,30 @@ describe("EnhancedComboBox database source", () => {
         expect(input()).not.toHaveAttribute("readonly");
     });
 
-    it("loads nothing when read-only", () => {
-        const t = target("PL", { readOnly: true });
+    it("loads nothing when read-only and without a value", () => {
+        const t = target(undefined, { readOnly: true });
         const ds = mockList({ items: [] });
         render(<EnhancedComboBox {...dbProps(ds, { targetAttribute: t, valueAttribute: valueAttr("String") })} />);
         expect(ds.limit).toBe(0);
         expect(ds.setFilter).not.toHaveBeenCalled();
+    });
+
+    it("read-only with a stored value: looks up the caption (limit 1) instead of showing the raw value", () => {
+        const t = target("DE", { readOnly: true });
+        const ds = mockList({ items: [] });
+        const props = (): EnhancedComboBoxContainerProps =>
+            dbProps(ds, { targetAttribute: t, valueAttribute: valueAttr("String") });
+        const { rerender } = render(<EnhancedComboBox {...props()} />);
+        expect(ds.limit).toBe(1);
+        expect(ds.setFilter).toHaveBeenCalledTimes(1);
+        ds.items = items("i2");
+        ds.status = "available";
+        rerender(<EnhancedComboBox {...props()} />);
+        expect(screen.getByDisplayValue("Germany")).toBeInTheDocument();
+        // The lookup is done: the filter is removed and nothing more is loaded.
+        rerender(<EnhancedComboBox {...props()} />);
+        expect(ds.limit).toBe(0);
+        expect(screen.getByDisplayValue("Germany")).toBeInTheDocument();
     });
 
     it("looks up the current value by the value attribute (limit 1) and keeps the caption when the list is gone", () => {

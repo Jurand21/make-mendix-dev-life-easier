@@ -210,7 +210,9 @@ export function EnhancedComboBoxUI(props: EnhancedComboBoxUIProps): ReactElement
         const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
         // Row click: selected options leave the list (they are shown as labels).
         const pool = rowClick ? options.filter(o => !selectedSet.has(o.id)) : options;
-        const limit = pagedBrowsing && activeQuery.trim() === "" ? Math.max(maxResults, pool.length) : maxResults;
+        // Without a filter the user cannot type to reach the options after Max results, so all of them are shown.
+        const limit =
+            (pagedBrowsing || noFilter) && activeQuery.trim() === "" ? Math.max(maxResults, pool.length) : maxResults;
         const textOf = (o: ComboOption): string =>
             o.searchText !== undefined && o.searchText !== "" ? o.searchText : o.caption;
         // Select all works on every match, not only on the rendered rows.
@@ -458,7 +460,12 @@ export function EnhancedComboBoxUI(props: EnhancedComboBoxUIProps): ReactElement
                 if (multiple && activeQuery === "" && displayedSelected.length > 0) {
                     e.preventDefault();
                     removeChip(displayedSelected.length - 1, false);
+                } else {
+                    clearSingleByKey(e);
                 }
+                break;
+            case "Delete":
+                clearSingleByKey(e);
                 break;
             case "a":
             case "A":
@@ -482,6 +489,18 @@ export function EnhancedComboBoxUI(props: EnhancedComboBoxUIProps): ReactElement
             default:
                 break;
         }
+    }
+
+    // Single selection: Backspace or Delete in an empty input clears the value (the clear button is not in the
+    // tab order). Without a filter there is no text to delete, so the key clears the value at once.
+    function clearSingleByKey(e: KeyboardEvent<HTMLInputElement>): void {
+        // A held key (auto-repeat) that just emptied the text must not go on and clear the value.
+        if (e.repeat || multiple || !showClear || !(noFilter || (typing && query === ""))) {
+            return;
+        }
+        e.preventDefault();
+        onSelect(undefined);
+        close();
     }
 
     function selectAllIfIdle(el: HTMLInputElement): void {
