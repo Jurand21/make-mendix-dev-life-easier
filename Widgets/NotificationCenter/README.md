@@ -43,7 +43,7 @@ To notify somebody, create a `Notification` for that user in any microflow. Put 
 - The widget asks the server for new notifications on the interval, one request each time. It stops while the browser tab is hidden and asks at once when the user comes back.
 - A notification that the user's own microflow commits with refresh in client shows at once.
 - The refresh is a normal request, so it may keep a session active. Keep this in mind when your app logs users out after inactivity (`EnableKeepAlive` off).
-- The first load shows no pop-ups, only the badge. Every notification pops up once. When more arrive than *Maximum pop-ups*, the rest is only in the list.
+- The first load shows no pop-ups, only the badge. Every notification pops up once. When there are more than *Maximum notifications*, an older notification that moves into the list (because another one was read or deleted) does not pop up: only a notification with a later date than the ones seen before is new. When more arrive than *Maximum pop-ups*, the rest is only in the list.
 - Pop-ups appear only on pages that have the widget. Put it in the layout to get them everywhere.
 - Unread first needs a database source. With a microflow source, sort in the microflow.
 

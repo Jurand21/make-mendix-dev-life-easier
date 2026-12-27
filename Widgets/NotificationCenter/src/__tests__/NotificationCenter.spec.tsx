@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { NotificationCenter } from "../NotificationCenter";
 import { check, getProperties } from "../NotificationCenter.editorConfig";
 import { placeAt } from "../components/Panel";
-import { badgeText, forgetKnown, Notice, timeText, toKind } from "../notifications";
+import { badgeText, forgetKnown, Notice, takeNew, timeText, toKind } from "../notifications";
 import type { NotificationCenterContainerProps } from "../../typings/NotificationCenterProps";
 
 type Row = { id: string; title: string; message?: string; type?: string; read?: boolean; date?: Date };
@@ -335,5 +335,49 @@ describe("helpers", () => {
             { caption: "a", propertyGroups: [{ caption: "b", properties: [{ key: "toastSeconds", caption: "" }] }] }
         ];
         expect(getProperties(ok, groups)[0].propertyGroups![0].properties).toEqual([]);
+    });
+});
+
+describe("old notifications that move into the loaded part", () => {
+    const notice = (id: string, minute: number, read = false): Notice => ({
+        id,
+        title: `T${id}`,
+        message: "",
+        kind: "info",
+        read,
+        date: new Date(2026, 0, 1, 10, minute)
+    });
+
+    it("does not show a pop-up for an older notification that appears after one was read", () => {
+        // Maximum notifications is 2 and three are unread: the oldest one (T1) is not loaded.
+        const view = render(<NotificationCenter {...props(list([row("3", 3), row("2", 2)], "available", true))} />);
+        expect(toasts()).toEqual([]);
+        // The user reads T3. T1 moves into the loaded part: it is old, not new.
+        const afterRead = list([row("2", 2), row("1", 1), row("3", 3, { read: true })], "available", false);
+        view.rerender(<NotificationCenter {...props(afterRead)} />);
+        expect(toasts()).toEqual([]);
+        // A really new one still pops up.
+        const withNew = list([row("4", 4), row("2", 2), row("1", 1), row("3", 3, { read: true })]);
+        view.rerender(<NotificationCenter {...props(withNew)} />);
+        expect(toasts()).toEqual(["T4"]);
+    });
+
+    it("takeNew: after a partial load only a later date counts as new", () => {
+        expect(takeNew("k", [notice("3", 3), notice("2", 2)], 3, true)).toEqual([]);
+        const next = takeNew("k", [notice("4", 4), notice("3", 3), notice("1", 1)], 3, true);
+        expect(next.map(n => n.id)).toEqual(["4"]);
+        // T1 is known now and does not come back later.
+        expect(takeNew("k", [notice("4", 4), notice("3", 3), notice("1", 1)], 3, false)).toEqual([]);
+    });
+
+    it("takeNew: after a full load every unseen unread notification is new, also with an older date", () => {
+        expect(takeNew("k", [notice("3", 3)], 3, false)).toEqual([]);
+        expect(takeNew("k", [notice("3", 3), notice("1", 1)], 3, false).map(n => n.id)).toEqual(["1"]);
+    });
+
+    it("takeNew: a notification without a date is still shown", () => {
+        expect(takeNew("k", [notice("3", 3)], 3, true)).toEqual([]);
+        const noDate: Notice = { ...notice("9", 0), date: undefined };
+        expect(takeNew("k", [notice("3", 3), noDate], 3, true).map(n => n.id)).toEqual(["9"]);
     });
 });
