@@ -1,4 +1,4 @@
-import { normalize } from "./normalize";
+import { normalize, sharpSSpelling } from "./normalize";
 
 export type FuzzinessLevel = "strict" | "normal" | "loose";
 /** Part of the text to highlight. The end is not included. */
@@ -244,7 +244,15 @@ function matchToken(
  * Returned ranges index into the original text.
  */
 export function fuzzyMatch(query: string, text: string, level: FuzzinessLevel): FuzzyResult | null {
-    const tokens = normalize(query)
+    const first = matchNormalized(normalize(query), text, level);
+    // ß written as "ss" (or the other way round): try that spelling too and keep the better result.
+    const spelling = sharpSSpelling(query, text);
+    const second = spelling === undefined ? null : matchNormalized(spelling, text, level);
+    return second && (!first || second.score > first.score) ? second : first;
+}
+
+function matchNormalized(normalizedQuery: string, text: string, level: FuzzinessLevel): FuzzyResult | null {
+    const tokens = normalizedQuery
         .trim()
         .split(/\s+/)
         .filter(t => t.length > 0);

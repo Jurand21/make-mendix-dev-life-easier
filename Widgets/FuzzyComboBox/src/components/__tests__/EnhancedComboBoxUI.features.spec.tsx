@@ -235,3 +235,74 @@ describe("a11yNoOptions", () => {
         expect(screen.getByRole("status")).not.toHaveTextContent("No options available.");
     });
 });
+
+describe("filter type none and Max results", () => {
+    it("shows every option, because the user cannot type to reach the rest", async () => {
+        const many: ComboOption[] = Array.from({ length: 60 }, (_, i) => ({ id: String(i), caption: `Option ${i}` }));
+        const { user, input, onSelect } = setup({ filterType: "none", maxResults: 50 }, many);
+        await user.click(input);
+        expect(screen.getAllByRole("option")).toHaveLength(60);
+        await user.keyboard("{End}{Enter}");
+        expect(onSelect).toHaveBeenCalledWith("59");
+    });
+
+    it("other filter types still show at most Max results", async () => {
+        const many: ComboOption[] = Array.from({ length: 60 }, (_, i) => ({ id: String(i), caption: `Option ${i}` }));
+        const { user, input } = setup({ maxResults: 50 }, many);
+        await user.click(input);
+        expect(screen.getAllByRole("option")).toHaveLength(50);
+    });
+});
+
+describe("clearing a single selection with the keyboard", () => {
+    it("Backspace in an empty input clears the value", async () => {
+        const { user, input, onSelect } = setup({ selectedId: "2" });
+        await user.tab();
+        expect(input).toHaveFocus();
+        // The first Backspace deletes the selected text, the second one clears the value.
+        await user.keyboard("{Backspace}");
+        expect(input).toHaveValue("");
+        expect(onSelect).not.toHaveBeenCalled();
+        await user.keyboard("{Backspace}");
+        expect(onSelect).toHaveBeenCalledTimes(1);
+        expect(onSelect).toHaveBeenCalledWith(undefined);
+        expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    });
+
+    it("Delete works the same way", async () => {
+        const { user, onSelect } = setup({ selectedId: "2" });
+        await user.tab();
+        await user.keyboard("{Delete}{Delete}");
+        expect(onSelect).toHaveBeenCalledWith(undefined);
+    });
+
+    it("does not clear while there is still text, or by a held key", async () => {
+        const { user, input, onSelect } = setup({ selectedId: "2" });
+        await user.tab();
+        await user.keyboard("ab{Backspace}");
+        expect(input).toHaveValue("a");
+        // A held key empties the text and repeats: the value stays.
+        await user.keyboard("{Backspace>3/}");
+        expect(input).toHaveValue("");
+        expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it("filter type none: Backspace or Delete clears at once", async () => {
+        const { user, onSelect } = setup({ selectedId: "2", filterType: "none" });
+        await user.tab();
+        await user.keyboard("{Delete}");
+        expect(onSelect).toHaveBeenCalledWith(undefined);
+    });
+
+    it("does nothing when the widget is not clearable or has no value", async () => {
+        const first = setup({ selectedId: "2", clearable: false });
+        await first.user.tab();
+        await first.user.keyboard("{Backspace}{Backspace}{Delete}");
+        expect(first.onSelect).not.toHaveBeenCalled();
+        first.unmount();
+        const second = setup({});
+        await second.user.tab();
+        await second.user.keyboard("{Backspace}{Delete}");
+        expect(second.onSelect).not.toHaveBeenCalled();
+    });
+});

@@ -1,4 +1,4 @@
-import { normalize, normalizeChar } from "../normalize";
+import { normalize, normalizeChar, sharpSSpelling } from "../normalize";
 
 describe("normalize", () => {
     const samples = [
@@ -45,5 +45,27 @@ describe("normalize", () => {
         for (const c of ["a", "Ä", "İ", "\u0301", " ", "1", "\ud83d"]) {
             expect(normalizeChar(c)).toHaveLength(1);
         }
+    });
+});
+
+describe("Korean", () => {
+    it("keeps a Hangul syllable whole", () => {
+        expect(normalize("\ud55c\uad6d")).toBe("\ud55c\uad6d");
+        expect(normalizeChar("\ud638")).toBe("\ud638");
+        // Same first consonant, different syllable.
+        expect(normalizeChar("\ud55c")).not.toBe(normalizeChar("\ud638"));
+    });
+});
+
+describe("sharpSSpelling", () => {
+    it("gives the ss query a single s for a text with \u00df", () => {
+        expect(sharpSSpelling("Strasse", "Hauptstra\u00dfe")).toBe("strase");
+    });
+    it("gives the \u00df query a double s", () => {
+        expect(sharpSSpelling("stra\u00dfe", "Hauptstrasse")).toBe("strasse");
+    });
+    it("gives nothing when the query has neither, or the text has no \u00df", () => {
+        expect(sharpSSpelling("warszawa", "Stra\u00dfe")).toBeUndefined();
+        expect(sharpSSpelling("massa", "Masa")).toBeUndefined();
     });
 });

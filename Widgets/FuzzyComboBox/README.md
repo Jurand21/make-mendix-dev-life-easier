@@ -161,7 +161,7 @@ Label, Conditional visibility and Editability are the usual Studio Pro groups. B
 | Fuzziness | Normal | Fuzzy only, see "Fuzziness levels". |
 | Search text (`optionSearchText`) | | Association and database. Optional expression. When set, this text is searched **instead of** the caption (include the caption in it if you want both searchable). Highlighting is shown only where the caption itself matches. |
 | Highlight matches | Yes | Wrap matched characters in `<mark class="enhanced-combobox__match">`. Not for custom content. |
-| Max results | 50 | Maximum number of rows rendered in the list. |
+| Max results | 50 | Maximum number of rows rendered in the list. Filter type **None** shows all loaded options, because the user cannot type to reach the rest. |
 
 Filter types:
 
@@ -196,6 +196,9 @@ server search** on (the default) the widget compensates in two ways:
 - **Zero-result retry.** When the server returns no objects, the widget retries once with the first 2 letters of each
   word (still with variants). The browser ranking then finds the typo: `wrclw` searches `wr` and ranks Wrocław first.
   The retry is not repeated and is reset when the text changes.
+- **Too many matches.** When the word prefixes find more rows than Max loaded options, the widget searches again with
+  the whole words you typed (still with spelling variants), so typing more letters really narrows the result. When
+  the whole words find nothing (a typo after the prefix), it goes back to the prefix search.
 
 This is partial: the variants cover the typed prefix only, and a typo inside the first letters of a word that is not
 fixed by the 2-letter retry can still find nothing. The browser ranking only works on the candidates the server returned.
@@ -236,7 +239,8 @@ diacritics removed, such as `lodz` for "Łódź"), filled in a before-commit mic
 | Server search page size | 100 | Server mode, no text: objects loaded when the list opens. Scrolling to the end loads one more page. |
 | Loading type (`loadingType`) | Spinner | **Spinner**: a small spinner plus the loading text. **Skeleton**: at most 5 grey rows (2 below options that are already loaded). The rows are `aria-hidden` and `role="presentation"`, the list keeps `aria-busy`, and the loading text stays available to screen readers only. Animations stop with `prefers-reduced-motion`. |
 
-Read-only widgets load nothing. The list is loaded when it opens (server and auto mode) or when the page opens
+Read-only widgets load nothing, except one object to show the caption of a stored value (database source with
+**Store value**). The list is loaded when it opens (server and auto mode) or when the page opens
 (client mode and association). When the server has more matches than Max loaded options, the "More results" hint is shown.
 
 #### Multiple selection and texts
@@ -473,12 +477,15 @@ then typos, then abbreviations. Ties are broken by shorter text, then by the ori
 | Home / End | First / last option while the list is open. |
 | Enter | Select the active option. With multiple selection: toggle it (the list stays open). |
 | Space | Multiple selection: toggle the active option, only while no text is typed. |
-| Backspace | Multiple selection: in an empty input, remove the last selected item. |
+| Backspace | Multiple selection: in an empty input, remove the last selected item. Single selection: in an empty input, clear the value (delete the text first, then press the key again). |
+| Delete | Single selection: in an empty input, clear the value. |
 | Ctrl+A / Cmd+A | Multiple selection with select all: select (or deselect) all matching options, list open and no text typed. |
 | Escape | Close the list and restore the selected caption. The key does not reach the page while the list is open, so a pop-up page stays open. With the list closed, Escape is left to the page and never clears the value. |
 | Tab | Close without changing the selection. |
 
-Filter type **None**: the input is read-only. Enter and Space open the closed list (Arrow Down/Up too); with the list open Enter and Space choose the active option, Escape and Tab close it, and a second click on the input closes it.
+Filter type **None**: the input is read-only. Enter and Space open the closed list (Arrow Down/Up too); with the list open Enter and Space choose the active option, Escape and Tab close it, and a second click on the input closes it. Backspace or Delete clears the value at once.
+
+The keyboard clears the value only when **Clearable** is on, and a held key does not clear it.
 
 A visually hidden live region (`role="status"`, `aria-live="polite"`) announces, while the list is open, the selected value, the number of options available and the instructions. It is empty while the list is closed.
 

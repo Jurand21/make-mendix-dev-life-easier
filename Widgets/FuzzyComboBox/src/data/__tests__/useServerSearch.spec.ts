@@ -60,6 +60,23 @@ describe("planLoad", () => {
     });
     it("loads nothing when read-only", () => {
         expect(planLoad({ ...base, readOnly: true }).limit).toBe(0);
+        expect(planLoad({ ...base, kind: "database", readOnly: true }).limit).toBe(0);
+    });
+    it("a read-only database source still looks up the caption of its value", () => {
+        const plan = planLoad({
+            ...base,
+            kind: "database",
+            readOnly: true,
+            lookup: { attributeId: "code", value: "PL" }
+        });
+        expect(plan.limit).toBe(1);
+        expect(plan.filter).toEqual({ equals: [{ attr: "code" }, { lit: "PL" }] });
+    });
+    it("narrow searches the whole words and has its own key", () => {
+        const narrow = planLoad({ ...base, query: "warszawa", narrow: true });
+        expect(narrow.filter).toEqual({ contains: [{ attr: "name" }, { lit: "warszawa" }] });
+        expect(narrow.limit).toBe(1000);
+        expect(narrow.key).not.toBe(planLoad({ ...base, query: "warszawa" }).key);
     });
     it("a lookup uses equals with limit 1 while a database list is closed", () => {
         const plan = planLoad({
@@ -361,5 +378,164 @@ describe("useServerSearch", () => {
         setup(ds, { kind: "none" });
         expect(ds.setLimit).not.toHaveBeenCalled();
         expect(ds.setFilter).not.toHaveBeenCalled();
+    });
+});
+
+describe("useServerSearch with more matches than Max loaded options", () => {
+    const typeQuery = (result: SetupResult["result"], q: string): void => {
+        act(() => result.current.onQueryChange(q));
+        act(() => {
+            jest.advanceTimersByTime(300);
+        });
+    };
+    const prefix = { contains: [{ attr: "name" }, { lit: "war" }] };
+    const whole = (word: string): unknown => ({ contains: [{ attr: "name" }, { lit: word }] });
+
+    it("searches again with the whole word when the prefix finds too many rows", () => {
+        const ds = mockList();
+        const { result, again } = setup(ds, { loadingMode: "server" });
+        act(() => result.current.onOpenChange(true));
+        typeQuery(result, "warszawa");
+        expect(ds.filter).toEqual(prefix);
+        ds.items = [{ id: "1" }];
+        finishLoad(ds, true);
+        again();
+        expect(ds.filter).toEqual(whole("warszawa"));
+        expect(ds.limit).toBe(1000);
+        ds.items = [{ id: "2" }];
+        finishLoad(ds, false);
+        again();
+        again();
+        expect(ds.setFilter).toHaveBeenCalledTimes(2);
+        expect(result.current.moreResults).toBe(false);
+    });
+
+    it("keeps the prefix search when everything was loaded", () => {
+        const ds = mockList();
+        const { result, again } = setup(ds, { loadingMode: "server" });
+        act(() => result.current.onOpenChange(true));
+        typeQuery(result, "warszawa");
+        ds.items = [{ id: "1" }];
+        finishLoad(ds, false);
+        again();
+        expect(ds.filter).toEqual(prefix);
+        expect(ds.setFilter).toHaveBeenCalledTimes(1);
+    });
+
+    it("goes back to the prefix search when the whole word finds nothing (typo), and does not loop", () => {
+        const ds = mockList();
+        const { result, again } = setup(ds, { loadingMode: "server" });
+        act(() => result.current.onOpenChange(true));
+        typeQuery(result, "warszwa");
+        ds.items = [{ id: "1" }];
+        finishLoad(ds, true);
+        again();
+        expect(ds.filter).toEqual(whole("warszwa"));
+        ds.items = [];
+        finishLoad(ds, false);
+        again();
+        expect(ds.filter).toEqual(prefix);
+        ds.items = [{ id: "1" }];
+        finishLoad(ds, true);
+        again();
+        again();
+        expect(ds.setFilter).toHaveBeenCalledTimes(3);
+        expect(result.current.moreResults).toBe(true);
+        // More letters after the typo cannot be found either: no new request.
+        typeQuery(result, "warszwaa");
+        expect(ds.setFilter).toHaveBeenCalledTimes(3);
+    });
+
+    it("follows the typed text while the prefix stays the same, and starts again for a new prefix", () => {
+        const ds = mockList();
+        const { result, again } = setup(ds, { loadingMode: "server" });
+        act(() => result.current.onOpenChange(true));
+        typeQuery(result, "wars");
+        ds.items = [{ id: "1" }];
+        finishLoad(ds, true);
+        again();
+        expect(ds.filter).toEqual(whole("wars"));
+        ds.items = [{ id: "1" }];
+        finishLoad(ds, true);
+        again();
+        typeQuery(result, "warsz");
+        expect(ds.filter).toEqual(whole("warsz"));
+        typeQuery(result, "krakow");
+        expect(ds.filter).toEqual({ contains: [{ attr: "name" }, { lit: "kra" }] });
+    });
+
+    it("does not search again when the word is not longer than the prefix", () => {
+        const ds = mockList();
+        const { result, again } = setup(ds, { loadingMode: "server" });
+        act(() => result.current.onOpenChange(true));
+        typeQuery(result, "war");
+        ds.items = [{ id: "1" }];
+        finishLoad(ds, true);
+        again();
+        again();
+        expect(ds.setFilter).toHaveBeenCalledTimes(1);
+        expect(result.current.moreResults).toBe(true);
+    });
+
+    it("with variants the whole word is searched in pieces", () => {
+        const ds = mockList();
+        const { result, again } = setup(ds, { loadingMode: "server", diacriticVariants: true });
+        act(() => result.current.onOpenChange(true));
+        typeQuery(result, "lodzkie");
+        ds.items = [{ id: "1" }];
+        finishLoad(ds, true);
+        again();
+        expect(JSON.stringify(ds.filter)).toContain('"and"');
+        expect(JSON.stringify(ds.filter)).toContain("kie");
+    });
+});
+
+describe("useServerSearch loading while a search is on its way", () => {
+    it("is loading during the search delay, so the list does not show No results", () => {
+        const ds = mockList({ items: [{ id: "1" }] });
+        const { result, again } = setup(ds, { loadingMode: "server" });
+        act(() => result.current.onOpenChange(true));
+        finishLoad(ds, true);
+        again();
+        expect(result.current.loading).toBe(false);
+        act(() => result.current.onQueryChange("xyz"));
+        // Inside the delay: the datasource still has the old rows and is not loading.
+        expect(ds.status).toBe("available");
+        expect(ds.setFilter).not.toHaveBeenCalled();
+        expect(result.current.loading).toBe(true);
+        act(() => {
+            jest.advanceTimersByTime(300);
+        });
+        expect(ds.setFilter).toHaveBeenCalledTimes(1);
+        expect(result.current.loading).toBe(true);
+        ds.items = [];
+        finishLoad(ds, false);
+        again();
+        expect(result.current.loading).toBe(false);
+    });
+
+    it("is not loading when more letters do not change the server search", () => {
+        const ds = mockList({ items: [{ id: "1" }] });
+        const { result, again } = setup(ds, { loadingMode: "server" });
+        act(() => result.current.onOpenChange(true));
+        act(() => result.current.onQueryChange("war"));
+        act(() => {
+            jest.advanceTimersByTime(300);
+        });
+        finishLoad(ds, false);
+        again();
+        expect(result.current.loading).toBe(false);
+        act(() => result.current.onQueryChange("wars"));
+        expect(result.current.loading).toBe(false);
+    });
+
+    it("client mode is never loading because of typing", () => {
+        const ds = mockList({ items: [{ id: "1" }] });
+        const { result, again } = setup(ds, { loadingMode: "client" });
+        act(() => result.current.onOpenChange(true));
+        finishLoad(ds, false);
+        again();
+        act(() => result.current.onQueryChange("xyz"));
+        expect(result.current.loading).toBe(false);
     });
 });

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
     buildLookupFilter,
     buildSearchFilter,
+    buildWholeWordFilter,
     filterableAttributes,
     FilterBuilders,
     filterKey,
@@ -59,6 +60,8 @@ export interface PlanInput {
     diacriticVariants?: boolean;
     /** Use the short fallback prefix (FALLBACK_TOKEN_LENGTH) instead of tokenLength. */
     fallback?: boolean;
+    /** Search for the whole words (see `buildWholeWordFilter`) instead of the word prefixes. */
+    narrow?: boolean;
     searchAttributes: readonly SearchableAttribute[];
     filterType?: ServerFilterType;
     lookup?: LookupRequest;
@@ -77,18 +80,19 @@ export function planLoad(input: PlanInput): LoadPlan {
     const { builders, kind, mode, open } = input;
     const maxLoaded = Math.max(1, Math.floor(input.maxLoaded));
     const pageSize = Math.max(1, Math.floor(input.pageSize));
+    // Database source with a stored value: the caption of the value has to be looked up, also when read-only.
+    if ((input.readOnly || !open) && kind === "database" && input.lookup) {
+        return {
+            limit: 1,
+            filter: buildLookupFilter(builders, input.lookup.attributeId, input.lookup.value),
+            key: `lookup|${input.lookup.attributeId}|${String(input.lookup.value)}`
+        };
+    }
     if (input.readOnly) {
         return { limit: 0, filter: undefined, key: "" };
     }
     if (!open) {
         if (kind === "database") {
-            if (input.lookup) {
-                return {
-                    limit: 1,
-                    filter: buildLookupFilter(builders, input.lookup.attributeId, input.lookup.value),
-                    key: `lookup|${input.lookup.attributeId}|${String(input.lookup.value)}`
-                };
-            }
             return { limit: 0, filter: undefined, key: "" };
         }
         // Association: the caption of the value comes from the reference. Client mode keeps the list loaded.
@@ -100,22 +104,23 @@ export function planLoad(input: PlanInput): LoadPlan {
     const variants = input.diacriticVariants === true;
     const tokenLength = input.fallback && canFallback(input.tokenLength) ? FALLBACK_TOKEN_LENGTH : input.tokenLength;
     const startsWith = input.filterType === "startsWith";
+    const narrow = input.narrow === true && input.filterType !== "none";
+    const options = { diacriticVariants: variants, firstTokenStartsWith: startsWith };
     const filter =
         input.filterType === "none"
             ? undefined
-            : buildSearchFilter(builders, input.query, input.searchAttributes, tokenLength, {
-                  diacriticVariants: variants,
-                  firstTokenStartsWith: startsWith
-              });
+            : narrow
+            ? buildWholeWordFilter(builders, input.query, input.searchAttributes, options)
+            : buildSearchFilter(builders, input.query, input.searchAttributes, tokenLength, options);
     if (filter !== undefined) {
-        const tokens = searchTokens(input.query, tokenLength).join(" ");
+        const tokens = searchTokens(input.query, narrow ? 0 : tokenLength).join(" ");
         const attrs = filterableAttributes(input.searchAttributes)
             .map(a => a.id)
             .join(",");
         return {
             limit: maxLoaded,
             filter,
-            key: `search|${attrs}|${tokens}${variants ? "|v" : ""}${startsWith ? "|s" : ""}`
+            key: `search|${attrs}|${tokens}${variants ? "|v" : ""}${startsWith ? "|s" : ""}${narrow ? "|n" : ""}`
         };
     }
     return { limit: pageSize * (1 + input.pages), filter: undefined, key: "" };
@@ -224,31 +229,70 @@ export function useServerSearch(params: ServerSearchParams): ServerSearchResult 
         setFallbackFor(queryKey);
     }
 
+    // Too many matches: the word prefixes find more rows than Max loaded options, so a good match can be missing.
+    // The search is then repeated with the whole words. When that finds nothing (a typo after the prefix), the
+    // widget goes back to the prefix search, which keeps the typo tolerance.
+    const options = { diacriticVariants, firstTokenStartsWith: filterType === "startsWith" };
+    const fullKey = searchTokens(effectiveQuery, 0).join(" ");
+    const [tooManyFor, setTooManyFor] = useState("");
+    const [narrowFailedFor, setNarrowFailedFor] = useState("");
+    const searching = mode === "server" && open && !readOnly && queryKey !== "" && filterType !== "none";
+    const answered = searching && ds !== undefined && ds.status === "available" && ds.items !== undefined;
+    const narrow =
+        searching &&
+        tooManyFor === queryKey &&
+        fullKey !== queryKey &&
+        // Typing more letters after a whole word that was not found cannot find it either.
+        (narrowFailedFor === "" || !fullKey.startsWith(narrowFailedFor));
+    if (
+        answered &&
+        !fallback &&
+        tooManyFor !== queryKey &&
+        ds.hasMoreItems === true &&
+        filterKey(ds.filter) ===
+            filterKey(buildSearchFilter(params.builders, effectiveQuery, searchAttributes, tokenLength, options))
+    ) {
+        setTooManyFor(queryKey);
+    }
+    if (
+        answered &&
+        narrow &&
+        ds.items?.length === 0 &&
+        filterKey(ds.filter) ===
+            filterKey(buildWholeWordFilter(params.builders, effectiveQuery, searchAttributes, options))
+    ) {
+        setNarrowFailedFor(fullKey);
+    }
+
     if (paging.scope !== scope) {
         setPaging({ scope, pages: 0 });
     }
 
+    const plan =
+        kind === "none" || !ds
+            ? undefined
+            : planLoad({
+                  builders: params.builders,
+                  kind,
+                  readOnly,
+                  mode,
+                  open,
+                  query: effectiveQuery,
+                  maxLoaded,
+                  pageSize,
+                  pages,
+                  tokenLength,
+                  diacriticVariants,
+                  fallback,
+                  narrow,
+                  searchAttributes,
+                  filterType,
+                  lookup: params.lookup
+              });
     useEffect(() => {
-        if (kind === "none" || !ds) {
+        if (!plan || !ds) {
             return;
         }
-        const plan = planLoad({
-            builders: params.builders,
-            kind,
-            readOnly,
-            mode,
-            open,
-            query: effectiveQuery,
-            maxLoaded,
-            pageSize,
-            pages,
-            tokenLength,
-            diacriticVariants,
-            fallback,
-            searchAttributes,
-            filterType,
-            lookup: params.lookup
-        });
         // The filter first: a changed filter always comes with its own limit. Compare the plan key (not the
         // filter object, which is new every time) and only touch the datasource when something changed.
         const hasFilter = filterKey(ds.filter) !== "";
@@ -291,6 +335,21 @@ export function useServerSearch(params: ServerSearchParams): ServerSearchResult 
     const status = ds?.status;
     const hasQuery = searchTokens(effectiveQuery, tokenLength).length > 0 && !noFilterable;
     const browsing = mode === "server" && open && !hasQuery;
+    // A server search is on its way but the datasource does not load yet: the user is still inside the search
+    // delay, or the datasource does not have the new filter yet (it is set right after this render). Without
+    // this the list shows "No results" for a moment.
+    const searchedPart = (text: string): string => {
+        const prefixes = searchTokens(text, tokenLength).join(" ");
+        return tooManyFor === prefixes ? searchTokens(text, 0).join(" ") : prefixes;
+    };
+    const waiting =
+        mode === "server" &&
+        open &&
+        !readOnly &&
+        plan !== undefined &&
+        ds !== undefined &&
+        (filterKey(ds.filter) !== filterKey(plan.filter) ||
+            (filterType !== "none" && !noFilterable && searchedPart(query) !== searchedPart(appliedQuery)));
     const loadMore = useCallback((): void => {
         if (browsing && hasMore && status !== "loading") {
             setPaging({ scope, pages: pages + 1 });
@@ -302,7 +361,7 @@ export function useServerSearch(params: ServerSearchParams): ServerSearchResult 
         serverMode: mode === "server",
         paging: browsing,
         moreResults: mode === "server" && open && hasQuery && hasMore && status !== "loading",
-        loading: enabled && status === "loading",
+        loading: enabled && (status === "loading" || waiting),
         onOpenChange,
         onQueryChange,
         loadMore

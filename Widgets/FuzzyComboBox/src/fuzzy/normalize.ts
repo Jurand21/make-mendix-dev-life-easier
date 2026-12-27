@@ -20,6 +20,10 @@ export function normalizeChar(c: string): string {
     if (extra !== undefined) {
         return extra;
     }
+    // Korean syllables stay whole. NFD cuts a syllable into its parts, and only the first consonant would be left.
+    if (lower >= "\uac00" && lower <= "\ud7a3") {
+        return lower;
+    }
     const stripped = lower.normalize("NFD").replace(COMBINING_MARKS, "");
     if (stripped.length === 0) {
         return lower.charAt(0) || c;
@@ -35,4 +39,20 @@ export function normalize(s: string): string {
         out += normalizeChar(s.charAt(i));
     }
     return out;
+}
+
+/**
+ * German ß is also written "ss". One character has to stay one character in `normalize`, so ß becomes "s" there
+ * and the query gets a second spelling here: "strasse" is also tried as "strase" for a text with ß, and "straße"
+ * as "strasse". Returns the second normalised spelling of the query, or undefined when there is none.
+ */
+export function sharpSSpelling(query: string, text: string): string | undefined {
+    const q = query.toLowerCase();
+    if (q.includes("ss") && /[\u00df\u1e9e]/.test(text)) {
+        return normalize(q.replace(/ss/g, "s"));
+    }
+    if (q.includes("\u00df")) {
+        return normalize(q.replace(/\u00df/g, "ss"));
+    }
+    return undefined;
 }
