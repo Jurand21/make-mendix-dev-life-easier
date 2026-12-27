@@ -92,8 +92,12 @@ public class FindFilesByUuids extends UserAction<java.util.List<IMendixObject>>
 		Map<Long, IMendixObject> referenced = new HashMap<>();
 		List<IMendixIdentifier> refIds = new ArrayList<>();
 		for (IMendixObject object : objects.values()) {
-			for (IMendixObjectMember<?> member : object.getMembers(system).values()) {
-				Object value = member.getValue(system);
+			for (Map.Entry<String, ? extends IMendixObjectMember<?>> member : object.getMembers(system).entrySet()) {
+				// Reading "Contents" opens a stream to the file that nobody closes. The skipped members are never shown.
+				if (SKIPPED_MEMBERS.contains(member.getKey())) {
+					continue;
+				}
+				Object value = member.getValue().getValue(system);
 				if (value instanceof IMendixIdentifier) {
 					refIds.add((IMendixIdentifier) value);
 				}
