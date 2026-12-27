@@ -207,6 +207,12 @@ test("helpers: colLetter, sheet name, hex color, xml escape", () => {
     assert.equal(sanitizeSheetName("A/B:C*D?[E]"), "A B C D E");
     assert.equal(sanitizeSheetName("x".repeat(50)).length, 31);
     assert.equal(sanitizeSheetName("'Zysk'"), "Zysk");
+    // The cut to 31 characters must not leave an apostrophe or a space at the end.
+    assert.equal(sanitizeSheetName("x".repeat(30) + "'abc"), "x".repeat(30));
+    assert.equal(sanitizeSheetName("x".repeat(29) + " 'abc"), "x".repeat(29));
+    assert.equal(sanitizeSheetName("' 'Zysk' '"), "Zysk");
+    assert.equal(sanitizeSheetName("it's"), "it's");
+    assert.equal(sanitizeSheetName("' '"), "Data");
     assert.equal(parseHexColor("#abc", "000000"), "AABBCC");
     assert.equal(parseHexColor("", "1F4E78"), "1F4E78");
     assert.throws(() => parseHexColor("red", "000000"), /invalid color/);

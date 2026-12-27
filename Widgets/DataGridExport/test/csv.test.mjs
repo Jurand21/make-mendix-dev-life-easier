@@ -75,7 +75,7 @@ test("formula injection is neutralised for text but not for numbers", () => {
     assert.equal(neutralizeFormula("=SUM(A1)"), "'=SUM(A1)");
     assert.equal(neutralizeFormula("@cmd"), "'@cmd");
     assert.equal(neutralizeFormula("-12,5"), "-12,5");
-    assert.equal(neutralizeFormula("+48 600"), "'+48 600");
+    assert.equal(neutralizeFormula("+48 600"), "+48 600");
     assert.equal(neutralizeFormula("normal"), "normal");
     const t = { headers: [{ name: "a" }], rows: [[S("=1+1")], [N(-5)]] };
     assert.equal(buildCsv(t, { includeHeader: false }), "'=1+1\r\n-5\r\n");
@@ -115,4 +115,21 @@ test("option resolution and validation", () => {
     assert.equal(resolveQuoteMode(""), "minimal");
     assert.equal(resolveQuoteMode("ALL"), "all");
     assert.throws(() => resolveQuoteMode("some"), /unsupported quoteMode/);
+});
+
+test("phone numbers and numbers stay unchanged, real formulas are still neutralised", () => {
+    for (const plain of ["+48 600 100 200", "+48600100200", "+48 (22) 123-45-67", "+1-202-555-0100", "-12,5", "- 1 234,50", "+3.14", "+48 22/123 45 67"]) {
+        assert.equal(neutralizeFormula(plain), plain);
+    }
+    for (const risky of ["=1+1", "+SUM(A1:A2)", "-A1", "+1+A1", "-2+3+cmd|' /C calc'!A0", "+48 600 ext. 5", "@SUM(1)", "\t=1", "\r=1", "+", "-", "+ ", "-()", "+1*2", "+1E5", "=HYPERLINK(\"http://x\")"]) {
+        assert.equal(neutralizeFormula(risky), "'" + risky);
+    }
+    const t = { headers: [{ name: "Phone" }], rows: [[S("+48 600 100 200")], [S("+48 (22) 123-45-67")]] };
+    assert.equal(buildCsv(t, { includeHeader: false }), "+48 600 100 200\r\n+48 (22) 123-45-67\r\n");
+});
+
+test("headers get the same formula protection as cells", () => {
+    const t = { headers: [{ name: "=HYPERLINK(\"http://x\")" }, { name: "+cmd" }, { name: "Name" }, { name: "-5" }], rows: [] };
+    assert.equal(buildCsv(t, {}), "\"'=HYPERLINK(\"\"http://x\"\")\";'+cmd;Name;-5\r\n");
+    assert.equal(buildCsv(t, { neutralizeFormulas: false }), "\"=HYPERLINK(\"\"http://x\"\")\";+cmd;Name;-5\r\n");
 });

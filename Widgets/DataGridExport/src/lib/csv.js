@@ -34,12 +34,19 @@ function dateHasTime(cell) {
     return typeof cell.z === "string" && /[hs]/i.test(cell.z.replace(/\[.*?\]/g, ""));
 }
 
-/** Neutralise spreadsheet formula injection: text starting with = @ + - (not a number) or tab/CR is prefixed with an apostrophe. */
+/** A sign, then only digits and the characters people put between them: space, dot, comma, brackets, hyphen, slash. */
+const NUMBER_OR_PHONE = /^[+-][\d .,()/-]*\d[\d .,()/-]*$/;
+
+/**
+ * Neutralise spreadsheet formula injection: text starting with = @ + - or tab/CR is prefixed with an apostrophe.
+ * A number or a phone number (-12,5 or +48 600 100 200) stays as it is: it has no letters, so it cannot call a
+ * function, read another cell or start a program.
+ */
 export function neutralizeFormula(text) {
     if (text === "") return text;
     const c = text[0];
     if (c === "=" || c === "@" || c === "\t" || c === "\r") return "'" + text;
-    if ((c === "+" || c === "-") && !/^[+-]\s*[\d.,]+\s*$/.test(text)) return "'" + text;
+    if ((c === "+" || c === "-") && !NUMBER_OR_PHONE.test(text)) return "'" + text;
     return text;
 }
 
@@ -104,7 +111,8 @@ export function buildCsv(table, options) {
     };
     if (o.includeHeader && table.headers.length > 0)
         emit(
-            table.headers.map(h => toStr(h.name)),
+            // A column caption can hold text from the user, so it gets the same protection as a cell.
+            table.headers.map(h => (o.neutralizeFormulas ? neutralizeFormula(toStr(h.name)) : toStr(h.name))),
             true
         );
     for (const row of table.rows)

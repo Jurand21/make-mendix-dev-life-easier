@@ -27,7 +27,7 @@ A column with custom content is only exported when its **Export value** is set i
 | | Quoting | Minimal | Only fields that need quotes, or all fields |
 | | Date format | empty (ISO) | For example `dd.MM.yyyy` |
 | | Decimal separator | Auto | Auto: comma with semicolon or tab, otherwise dot |
-| Excel | Sheet name, Title | `Sheet1`, none | The title is a row above the table |
+| Excel | Sheet name, Title | `Data`, none | The title is a row above the table |
 | | Freeze header, Auto filter, Zebra rows, Bold header | Yes | |
 | | Header colour | `1F4E78` | Six digit hex colour |
 | | Auto column width, Minimum width, Maximum width | Yes, 8, 60 | Widths in characters |
