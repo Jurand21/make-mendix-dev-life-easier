@@ -64,8 +64,17 @@ function keyTerm(
                 ? b.contains(b.association(link.id as never), reference)
                 : b.equals(b.association(link.id as never), reference);
         }
-        const value = link.numeric ? b.literal(toNumber(key) as never) : b.literal(key);
-        return b.equals(b.attribute(link.id as never), value);
+        if (!link.numeric) {
+            return b.equals(b.attribute(link.id as never), b.literal(key));
+        }
+        let number: unknown;
+        try {
+            number = toNumber(key);
+        } catch {
+            // A row key that is not a number cannot match a numeric attribute: this row has no related objects.
+            return undefined;
+        }
+        return b.equals(b.attribute(link.id as never), b.literal(number as never));
     }
 }
 
@@ -89,6 +98,7 @@ export interface ChildRead {
 /**
  * Groups children by parent key. A child of a many-to-many relation sits in the group of every parent it belongs
  * to. With `only` set, groups of other parents are dropped. Returns undefined while a value is still loading.
+ * A child with an empty caption is left out: it would show as an empty label or as a separator with nothing after it.
  */
 export function groupChildren(
     reads: readonly ChildRead[],
@@ -98,6 +108,9 @@ export function groupChildren(
     for (const read of reads) {
         if (read.parents === undefined || read.caption === undefined) {
             return undefined;
+        }
+        if (read.caption.trim() === "") {
+            continue;
         }
         for (const parent of read.parents) {
             if (only && !only.has(parent)) {

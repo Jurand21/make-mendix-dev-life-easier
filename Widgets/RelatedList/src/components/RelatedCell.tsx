@@ -19,11 +19,24 @@ export function resolveRowKey(props: Pick<RelatedListContainerProps, "rowObject"
     return undefined;
 }
 
+/**
+ * True when the row has no key and will not get one: the Row key is empty, or the Row key or Row object is
+ * unavailable. Such a row has no related objects, so the cell shows the empty text and does not wait.
+ */
+export function hasNoRowKey(props: Pick<RelatedListContainerProps, "rowObject" | "rowKey">): boolean {
+    const source = props.rowKey ?? props.rowObject;
+    if (!source || source.status === "loading") {
+        return false;
+    }
+    return resolveRowKey(props) === undefined || resolveRowKey(props) === "";
+}
+
 /** Connects one grid row to the store and draws its items. */
 export function RelatedCell(props: RelatedListContainerProps): ReactElement {
     const name = props.loaderName.trim() || "default";
     const store = useMemo(() => getStore(name), [name]);
-    const key = resolveRowKey(props);
+    const emptyKey = hasNoRowKey(props);
+    const key = emptyKey ? undefined : resolveRowKey(props);
     const noKeyConfigured = !props.rowKey && !props.rowObject;
 
     // The cell announces its key after it is mounted. The loader collects the keys of all mounted cells.
@@ -60,6 +73,8 @@ export function RelatedCell(props: RelatedListContainerProps): ReactElement {
     let state: ViewState;
     if (noKeyConfigured || missingLoader) {
         state = { kind: "missing-loader", message };
+    } else if (emptyKey) {
+        state = { kind: "ready", items: [] };
     } else if (snapshot === undefined || snapshot.status === "loading") {
         state = { kind: "loading" };
     } else {

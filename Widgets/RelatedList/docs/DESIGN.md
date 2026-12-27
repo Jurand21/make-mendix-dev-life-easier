@@ -112,4 +112,4 @@ The same loader works from the side of the reference set:
 4. Whether `ListAssociationValue.get(item)` for a reference needs no extra request, and the cost for reference sets.
 5. Whether the object data source (Context) of the cell yields the row object inside DG2 custom content (it should, widgets there get the row as context).
 6. Whether the loader widget gets its props when it renders `null` (it should; the Show status option renders a line).
-7. The behaviour of the shared store when the page is rendered more than once (modals, popups): two loaders with the same name log a warning, so give each loader its own name.
+7. The behaviour of the shared store when the page is rendered more than once (modals, popups): two loaders with the same name log a warning. Each loader keeps its own data in the store (a publish replaces only the data of that loader), so a page and a pop-up with the same name do not overwrite each other. Not checked in a running app.
