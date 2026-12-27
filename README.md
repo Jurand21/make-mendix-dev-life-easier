@@ -17,7 +17,7 @@ The project will be updated at least until the end of 2028. G'day legends.
 
 ## Install
 
-Take the `mxdevease.*.mpk` file you need from [`TestApps/FuzzyComboBoxDemo/widgets`](TestApps/FuzzyComboBoxDemo/widgets), copy it into the `widgets` folder of your app and press F4 (Synchronize App Directory) in Studio Pro. When you replace an older version, right-click the widget on the page and choose *Update widget*.
+Take the `mxdevease.*.mpk` file you need from [`TestApps/FuzzyComboBoxDemo/widgets`](TestApps/FuzzyComboBoxDemo/widgets), copy it into the `widgets` folder of your app and **press F4** (Synchronize App Directory) in Studio Pro. When you replace an older version, right-click the widget on the page and choose **Update widget**.
 
 ## Build a widget
 
@@ -28,11 +28,11 @@ npm test
 npm run release      # writes the production package to dist/1.0.0/*.mpk
 ```
 
-`npm run build` makes a development package with source maps. Do not ship that one.
+`npm run build` makes a development package with source maps. **Do not ship that one.**
 
 ## Run the demo app
 
-Open `TestApps/FuzzyComboBoxDemo/FuzzyComboBoxDemo.mpr` in Studio Pro 11.12.6 or later and press Run. The Java libraries (`vendorlib`) are not in the repository: Studio Pro downloads them. If you see missing Java libraries, choose **App > Synchronize dependencies** first. The home page links to every example. The app requires signing in: use one of the demo users listed in Studio Pro under App > Security > Demo users. `demo_user` sees the widget pages; the UUID file lookup is only for `demo_administrator`.
+Open `TestApps/FuzzyComboBoxDemo/FuzzyComboBoxDemo.mpr` in Studio Pro 11.12.6 or later and press Run. The Java libraries (`vendorlib`) are not in the repository: Studio Pro downloads them. If you see missing Java libraries, choose **App > Synchronize dependencies** first. The home page links to every example. **The app requires signing in**: use one of the demo users listed in Studio Pro under App > Security > Demo users. `demo_user` sees the widget pages; the UUID file lookup is only for `demo_administrator`.
 
 ## Notes
 
@@ -43,16 +43,66 @@ Open `TestApps/FuzzyComboBoxDemo/FuzzyComboBoxDemo.mpr` in Studio Pro 11.12.6 or
 
 | | |
 |---|---|
-| Mendix versions | Mendix 11 with the React client. Tested with Studio Pro 11.12.6. Mendix 10 and earlier, the Dojo client and native mobile are not supported. |
-| Maintenance | Bug fixes, security fixes and updates for new Mendix 11 versions at least until the end of 2028. |
-| Questions and bugs | [GitHub issues](https://github.com/Jurand21/make-mendix-dev-life-easier/issues). Add your Studio Pro version, the widget version and the steps to reproduce. |
+| Mendix versions | **Mendix 11 with the React client.** Tested with Studio Pro 11.12.6. Mendix 10 and earlier, the Dojo client and native mobile are not supported. |
+| Maintenance | Bug fixes, security fixes and updates for new Mendix 11 versions **at least until the end of 2028**. |
+| Bugs, questions and ideas | See [Report a bug or share an idea](#report-a-bug-or-share-an-idea). |
 | Security | See [SECURITY.md](SECURITY.md). |
 | Changes | See [CHANGELOG.md](CHANGELOG.md). |
 
 This is a community project, without a service level agreement. It is not made or supported by Mendix or Siemens.
 
+## Report a bug or share an idea
+
+This project can have bugs. Reports and ideas are welcome: **open a [new issue](https://github.com/Jurand21/make-mendix-dev-life-easier/issues/new) and start the title with a tag.**
+
+| Tag | Use it for | Example title |
+|---|---|---|
+| `[Bug]` | Something works wrong. **Add:** the widget and its version, Studio Pro version, browser, steps to reproduce, what you expected and what happened, and the **errors from the browser console (DevTools)** or the runtime log. | `[Bug] Related List: labels are empty after sorting` |
+| `[Incident]` | A production app is blocked. **Add** the same information as for a bug. | `[Incident] Combo Box: page does not open after the update` |
+| `[Idea]` | An improvement or a new feature. **Add** what you want to do and an example of how it could work. | `[Idea] Export Button: add PDF export` |
+| `[Question]` | You need help. **Add** what you want to build and what you already tried. | `[Question] Notification Center: how to change the interval?` |
+
+**Copy a template into your issue and fill it in.**
+
+`[Bug]` or `[Incident]`:
+
+```text
+Widget and version:
+Studio Pro version:
+Browser:
+Steps to reproduce:
+Expected result:
+Actual result:
+Console errors (DevTools):
+Runtime log errors:
+```
+
+`[Idea]` or `[Question]`:
+
+```text
+Widget:
+What I want to do:
+What I tried or how it works today:
+Example:
+```
+
+**Issues are public: remove passwords, tokens and customer data**, also from logs and screenshots.
+
+**Security problem? Do not describe it in an issue.** Report it as described in [SECURITY.md](SECURITY.md).
+
+## Contribute
+
+**Everyone can contribute.**
+
+1. For a bigger change, **open an `[Idea]` issue first**.
+2. Fork the repository and make your change on a branch.
+3. **Run `npm test`** in the widget folder.
+4. Open a pull request with the same kind of title, for example `[Bug] Related List: fix empty labels`.
+
+**I review every issue and pull request myself before anything is merged.** Contributions are published under the [MIT](LICENSE) license.
+
 ## License
 
-The widgets and helpers are free for commercial use under the [MIT](LICENSE) license. Libraries in the packages and the Mendix modules in the demo app have their own licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+The widgets and helpers are **free for commercial use** under the [MIT](LICENSE) license. Libraries in the packages and the Mendix modules in the demo app have their own licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Mendix and Siemens are trademarks of their owners.
