@@ -1,4 +1,6 @@
 * text=auto
+# The code style check of the widgets needs LF, also on Windows.
+/Widgets/** text=auto eol=lf
 *.mpr binary
 *.mxunit binary
 *.mpk binary
