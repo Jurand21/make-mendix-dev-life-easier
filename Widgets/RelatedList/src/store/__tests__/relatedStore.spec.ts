@@ -210,14 +210,48 @@ describe("RelatedStore with two loaders of one name (a page and a pop-up)", () =
         const popupClick = jest.fn();
         store.setItemClick(pageClick, page);
         store.setItemClick(popupClick, popup);
+        store.publish(new Map([["a", one]]), ["a"], false, page);
+        store.publish(new Map([["b", two]]), ["b"], false, popup);
         store.clickItem("1");
         expect(pageClick).toHaveBeenCalledWith("1");
-        expect(popupClick).toHaveBeenCalledWith("1");
-        store.setItemClick(undefined, popup);
-        closePopup();
-        expect(store.canClickItems()).toBe(true);
+        expect(popupClick).not.toHaveBeenCalled();
         store.clickItem("2");
+        expect(popupClick).toHaveBeenCalledWith("2");
+        expect(pageClick).toHaveBeenCalledTimes(1);
+        closePopup();
+        store.setItemClick(undefined, popup);
+        expect(store.canClickItems()).toBe(true);
+        store.clickItem("1");
         expect(pageClick).toHaveBeenCalledTimes(2);
         expect(popupClick).toHaveBeenCalledTimes(1);
+    });
+
+    it("runs one action when both loaders have the clicked object: the one of the newest loader", () => {
+        const store = fresh();
+        jest.spyOn(console, "warn").mockImplementation(() => undefined);
+        const page = {};
+        const popup = {};
+        const pageClick = jest.fn();
+        const popupClick = jest.fn();
+        store.attachLoader(page);
+        store.setItemClick(pageClick, page);
+        store.attachLoader(popup);
+        store.setItemClick(popupClick, popup);
+        store.publish(new Map([["a", one]]), ["a"], false, page);
+        store.publish(new Map([["a", one]]), ["a"], false, popup);
+        store.clickItem("1");
+        expect(popupClick).toHaveBeenCalledTimes(1);
+        expect(pageClick).not.toHaveBeenCalled();
+    });
+
+    it("keeps nothing of a loader after it is gone", () => {
+        const store = fresh();
+        const page = {};
+        const detach = store.attachLoader(page);
+        store.setItemClick(jest.fn(), page);
+        // React runs the clean-ups in this order.
+        detach();
+        store.setItemClick(undefined, page);
+        expect((store as unknown as { parts: Map<object, unknown> }).parts.size).toBe(0);
     });
 });

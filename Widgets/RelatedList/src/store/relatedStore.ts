@@ -41,6 +41,12 @@ interface LoaderData {
 /** Used when a caller names no loader. */
 const SHARED_LOADER = {};
 
+function hasItem(data: ReadonlyMap<string, CellSnapshot>, itemId: string): boolean {
+    return Array.from(data.values()).some(
+        snapshot => snapshot.status === "ready" && snapshot.items.some(item => item.id === itemId)
+    );
+}
+
 const REGISTRY_KEY = Symbol.for("mxdevease.relatedlist.registry");
 const REGISTRY_VERSION = 1;
 
@@ -222,10 +228,10 @@ export class RelatedStore {
     }
 
     setItemClick(handler: ((itemId: string) => void) | undefined, loader: object = SHARED_LOADER): void {
-        const part = this.part(loader);
-        if (part.itemClick === handler) {
+        if (this.parts.get(loader)?.itemClick === handler) {
             return;
         }
+        const part = this.part(loader);
         const wasEnabled = this.canClickItems();
         part.itemClick = handler;
         if (wasEnabled !== this.canClickItems()) {
@@ -239,9 +245,15 @@ export class RelatedStore {
 
     canClickItems = (): boolean => Array.from(this.parts.values()).some(part => part.itemClick !== undefined);
 
-    /** Every loader looks for the object in its own data source, so only the loader that has it runs its action. */
+    /**
+     * Runs the action of ONE loader that has the object. When a page and a pop-up both have it, the newest loader
+     * wins: that is the pop-up, and the user cannot click the page behind it.
+     */
     clickItem(itemId: string): void {
-        this.parts.forEach(part => part.itemClick?.(itemId));
+        const owner = Array.from(this.parts.values())
+            .reverse()
+            .find(part => part.itemClick && hasItem(part.data, itemId));
+        owner?.itemClick?.(itemId);
     }
 
     /** Subscribes to loader presence changes. */
