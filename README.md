@@ -4,6 +4,12 @@ Pluggable widgets and helpers that make everyday Mendix development easier. Buil
 
 The project will be updated at least until the end of 2028. G'day legends.
 
+## Why this project
+
+**To make everyday Mendix work a bit easier.** Some small things take more time than they should, and we build them again in every new app. I prefer to make them once, make them well and share them with everyone.
+
+If this saves you some time too, great. **Take it, use it and tell me what to improve.**
+
 ## What is inside
 
 | Folder | What it does |
@@ -99,7 +105,9 @@ Example:
 3. **Run `npm test`** in the widget folder.
 4. Open a pull request with the same kind of title, for example `[Bug] Related List: fix empty labels`.
 
-**I review every issue and pull request myself before anything is merged.** Contributions are published under the [MIT](LICENSE) license.
+**I review every issue and every pull request myself, and nothing is merged without my review.** I may ask for changes or say no to an idea that does not fit the project, and I will explain why. I do this in my free time, so an answer can take a few days.
+
+By contributing you agree that your work is published under the [MIT](LICENSE) license.
 
 ## License
 
