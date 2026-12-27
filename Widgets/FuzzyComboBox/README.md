@@ -7,7 +7,7 @@ Answers Mendix Idea Portal idea 4531, "Add fuzzy search (approximate string matc
 
 ## Compatibility
 
-- Mendix Studio Pro **11**, React client only (no Dojo client, no Mendix 10 or earlier). Built against the `mendix` 11.17 typings with pluggable-widgets-tools 11.16. Tested with Studio Pro 11.12.6. Earlier 11.x versions are not tested.
+- Mendix Studio Pro **11**, React client only (no Dojo client). Built against the `mendix` 11.17 typings with pluggable-widgets-tools 11.16. Tested on 11.1.0, 11.5.0, 11.6.14, 11.12.6, 11.12.9 and 11.18.0. It also worked on 10.24.30, but fixes are made for Mendix 11 only.
 - Web only. The widget is marked as offline capable, but it is not tested in an offline app.
 
 ## Features

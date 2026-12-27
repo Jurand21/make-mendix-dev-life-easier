@@ -1,6 +1,6 @@
 # make-mendix-dev-life-easier
 
-Pluggable widgets and helpers that make everyday Mendix development easier. Built for Mendix 11 (React client) and tested with Studio Pro 11.12.6.
+Pluggable widgets and helpers that make everyday Mendix development easier. Built for Mendix 11 (React client). See [Tested Mendix versions](#tested-mendix-versions).
 
 The project will be updated at least until the end of 2028. G'day legends.
 
@@ -24,6 +24,21 @@ If this saves you some time too, great. **Take it, use it and tell me what to im
 ## Install
 
 Download the `mxdevease.*.mpk` file you need from [Releases](https://github.com/Jurand21/make-mendix-dev-life-easier/releases), copy it into the `widgets` folder of your app and **press F4** (Synchronize App Directory) in Studio Pro. When you replace an older version, right-click the widget on the page and choose **Update widget**.
+
+## Tested Mendix versions
+
+Each widget was built into the demo app and tried in a browser on these versions, with the React client:
+
+| Widget | 10.24.30 | 11.1.0 | 11.5.0 | 11.6.14 | 11.12.6 | 11.12.9 | 11.18.0 |
+|---|---|---|---|---|---|---|---|
+| Enhanced Combo Box | works | works | works | works | works | works | works |
+| Grid Export Button | works | works | works | works | works | works | works |
+| Notification Center | works | works | works | works | works | works | works |
+| Related List | no | no | no | no | works | works | works |
+
+- **Related List needs Mendix 11.11 or later.** It uses a data source for a single object, which older versions do not have.
+- The JavaScript export actions and the file lookup by UUID were tested only on 11.12.6.
+- Not tested: offline apps and native mobile.
 
 ## Build a widget
 
@@ -49,7 +64,7 @@ Open `TestApps/DevToolkitDemo/DevToolkitDemo.mpr` in Studio Pro 11.12.6 or later
 
 | | |
 |---|---|
-| Mendix versions | **Mendix 11 with the React client.** Tested with Studio Pro 11.12.6. Mendix 10 and earlier, the Dojo client and native mobile are not supported. |
+| Mendix versions | **Mendix 11 with the React client.** Related List needs 11.11 or later. Three widgets also worked in our test on 10.24.30, but fixes are made for Mendix 11 only. The Dojo client and native mobile are not supported. See [Tested Mendix versions](#tested-mendix-versions). |
 | Maintenance | Bug fixes, security fixes and updates for new Mendix 11 versions **at least until the end of 2028**. |
 | Bugs, questions and ideas | See [Report a bug or share an idea](#report-a-bug-or-share-an-idea). |
 | Security | See [SECURITY.md](SECURITY.md). |
