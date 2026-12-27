@@ -6,7 +6,7 @@ Widget ID: `mxdevease.gridexportbutton.GridExportButton`.
 
 ## Use it
 
-1. Copy [`mxdevease.GridExportButton.mpk`](../../TestApps/FuzzyComboBoxDemo/widgets/mxdevease.GridExportButton.mpk) into the `widgets` folder of your app and press F4 in Studio Pro.
+1. Copy [`mxdevease.GridExportButton.mpk`](../../TestApps/DevToolkitDemo/widgets/mxdevease.GridExportButton.mpk) into the `widgets` folder of your app and press F4 in Studio Pro.
 2. Put the button on the page that has the grid.
 3. Set **Data grid name** to the Name property of the Data Grid 2, for example `dgOrders`.
 4. Choose the **Format**: CSV or Excel. For both, use two buttons.

@@ -6,7 +6,7 @@ Widget ID: `mxdevease.notificationcenter.NotificationCenter`.
 
 ## Use it
 
-1. Copy [`mxdevease.NotificationCenter.mpk`](../../TestApps/FuzzyComboBoxDemo/widgets/mxdevease.NotificationCenter.mpk) into the `widgets` folder of your app and press F4 in Studio Pro.
+1. Copy [`mxdevease.NotificationCenter.mpk`](../../TestApps/DevToolkitDemo/widgets/mxdevease.NotificationCenter.mpk) into the `widgets` folder of your app and press F4 in Studio Pro.
 2. Create an entity `Notification`: `Title` and `Message` (String), `Type` (enumeration `Info`, `Success`, `Warning`, `Error`), `IsRead` (Boolean, default false), the system member `createdDate`, and an association to `System.User`.
 3. Put the widget on a page, or in your own layout to have the bell on every page.
 4. **Notifications**: a database source on `Notification` with the XPath `[Module.Notification_User = '[%CurrentUser%]']`. Select the attributes.
@@ -17,7 +17,7 @@ To notify somebody, create a `Notification` for that user in any microflow. Put 
 
 **Security:** give the entity an access rule with the same XPath, so users only read their own notifications. Do not give the create microflow a module role: a user could then send any text to anybody from the browser. For nanoflows, make a separate microflow that always uses `$currentUser`.
 
-**Ready-made module:** the demo app `TestApps/FuzzyComboBoxDemo` contains a module `Notifications` with the entity, access rule and microflows from the steps above. In Studio Pro, right-click the module, choose *Export module package* and import it into your app. Then give your user roles the module role `Notifications.User`.
+**Ready-made module:** the demo app `TestApps/DevToolkitDemo` contains a module `Notifications` with the entity, access rule and microflows from the steps above. In Studio Pro, right-click the module, choose *Export module package* and import it into your app. Then give your user roles the module role `Notifications.User`.
 
 ## Properties
 

@@ -19,11 +19,11 @@ If this saves you some time too, great. **Take it, use it and tell me what to im
 | [`Widgets/GridExportButton`](Widgets/GridExportButton) | **Grid Export Button**: exports a Data Grid 2 to CSV or to a clean, formatted Excel file (bold coloured header, frozen header row, auto filter, column widths, zebra rows, title). Everything is configured in Studio Pro. |
 | [`Widgets/NotificationCenter`](Widgets/NotificationCenter) | **Notification Center**: a bell with the number of unread notifications, a list and pop-up messages. It looks for new notifications on an interval and pauses in a hidden tab. |
 | [`Widgets/DataGridExport`](Widgets/DataGridExport) | The same CSV / Excel export as JavaScript actions for nanoflows, plus the shared export library. |
-| [`TestApps/FuzzyComboBoxDemo`](TestApps/FuzzyComboBoxDemo) | A Mendix 11 demo app with a page per widget, and a **file lookup by UUID** tool (Java action `FindFilesByUuids`) for the runtime log message "Prevented deletion of one or more files that are still in use (UUIDs: ...)". |
+| [`TestApps/DevToolkitDemo`](TestApps/DevToolkitDemo) | A Mendix 11 demo app with a page per widget, and a **file lookup by UUID** tool (Java action `FindFilesByUuids`) for the runtime log message "Prevented deletion of one or more files that are still in use (UUIDs: ...)". |
 
 ## Install
 
-Take the `mxdevease.*.mpk` file you need from [`TestApps/FuzzyComboBoxDemo/widgets`](TestApps/FuzzyComboBoxDemo/widgets), copy it into the `widgets` folder of your app and **press F4** (Synchronize App Directory) in Studio Pro. When you replace an older version, right-click the widget on the page and choose **Update widget**.
+Take the `mxdevease.*.mpk` file you need from [`TestApps/DevToolkitDemo/widgets`](TestApps/DevToolkitDemo/widgets), copy it into the `widgets` folder of your app and **press F4** (Synchronize App Directory) in Studio Pro. When you replace an older version, right-click the widget on the page and choose **Update widget**.
 
 ## Build a widget
 
@@ -38,7 +38,7 @@ npm run release      # writes the production package to dist/1.0.0/*.mpk
 
 ## Run the demo app
 
-Open `TestApps/FuzzyComboBoxDemo/FuzzyComboBoxDemo.mpr` in Studio Pro 11.12.6 or later and press Run. The Java libraries (`vendorlib`) are not in the repository: Studio Pro downloads them. If you see missing Java libraries, choose **App > Synchronize dependencies** first. The home page links to every example. **The app requires signing in**: use one of the demo users listed in Studio Pro under App > Security > Demo users. `demo_user` sees the widget pages; the UUID file lookup is only for `demo_administrator`.
+Open `TestApps/DevToolkitDemo/DevToolkitDemo.mpr` in Studio Pro 11.12.6 or later and press Run. The Java libraries (`vendorlib`) are not in the repository: Studio Pro downloads them. If you see missing Java libraries, choose **App > Synchronize dependencies** first. The home page links to every example. **The app requires signing in**: use one of the demo users listed in Studio Pro under App > Security > Demo users. `demo_user` sees the widget pages; the UUID file lookup is only for `demo_administrator`.
 
 ## Notes
 

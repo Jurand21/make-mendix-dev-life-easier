@@ -16,7 +16,7 @@
 !/Widgets/DataGridExport/
 !/TestApps/
 /TestApps/*
-!/TestApps/FuzzyComboBoxDemo/
+!/TestApps/DevToolkitDemo/
 
 # Node / widget build output
 node_modules/
@@ -28,13 +28,13 @@ dist/tmp/
 .vscode/
 
 # Mendix app: generated, local or machine-specific files
-/TestApps/FuzzyComboBoxDemo/deployment/
-/TestApps/FuzzyComboBoxDemo/.mendix-cache/
-/TestApps/FuzzyComboBoxDemo/theme-cache/
-/TestApps/FuzzyComboBoxDemo/vendorlib/
-/TestApps/FuzzyComboBoxDemo/*.mpr.lock
-/TestApps/FuzzyComboBoxDemo/*.mpr.bak
-/TestApps/FuzzyComboBoxDemo/*.launch
-/TestApps/FuzzyComboBoxDemo/project-settings.user.json
-/TestApps/FuzzyComboBoxDemo/releases/
-/TestApps/FuzzyComboBoxDemo/packages/
+/TestApps/DevToolkitDemo/deployment/
+/TestApps/DevToolkitDemo/.mendix-cache/
+/TestApps/DevToolkitDemo/theme-cache/
+/TestApps/DevToolkitDemo/vendorlib/
+/TestApps/DevToolkitDemo/*.mpr.lock
+/TestApps/DevToolkitDemo/*.mpr.bak
+/TestApps/DevToolkitDemo/*.launch
+/TestApps/DevToolkitDemo/project-settings.user.json
+/TestApps/DevToolkitDemo/releases/
+/TestApps/DevToolkitDemo/packages/
