@@ -4,6 +4,8 @@ Pluggable web widgets for **Mendix 11 (React client)**: show a one-to-many or ma
 
 Answers Marketplace idea 3892. How it works and why: [docs/DESIGN.md](docs/DESIGN.md). Dialog layout: [docs/PROPERTIES-LAYOUT.md](docs/PROPERTIES-LAYOUT.md).
 
+**Needs Mendix 11.11 or later.** Tested on 11.12.6, 11.12.9 and 11.18.0.
+
 The package has two widgets:
 
 | Widget | Id | Where |
