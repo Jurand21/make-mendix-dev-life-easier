@@ -108,13 +108,13 @@ Only columns the grid itself can export are present: attribute and dynamic text 
 | dateFormat | Pattern, case-sensitive: `yyyy yy MM M dd d HH H mm m ss s`, literal text in single quotes, e.g. `dd.MM.yyyy HH:mm`. Empty = `yyyy-MM-dd` (or `yyyy-MM-dd HH:mm:ss` if the value has a time) |
 | decimalSeparator | `.` or `,`. Empty = `,` when the separator is `;` or tab, otherwise `.`. The action throws if it equals the field separator |
 
-Numbers are written as plain digits (no thousands separators, no exponent). Booleans are `TRUE`/`FALSE`. Line breaks are CRLF. Two safety details: text cells starting with `=`, `@`, `+`, `-` (when not a number) or a tab get a leading `'` so Excel does not execute them as formulas; and if the very first field of the file starts with `ID`, it is quoted (Excel otherwise mistakes such a file for SYLK).
+Numbers are written as plain digits (no thousands separators, no exponent). Booleans are `TRUE`/`FALSE`. Line breaks are CRLF. Two safety details: text cells and column captions starting with `=`, `@`, `+`, `-` or a tab get a leading `'` so Excel does not execute them as formulas (a number or a phone number such as `-12,5` or `+48 600 100 200` stays unchanged: a sign followed only by digits, spaces, dots, commas, brackets, hyphens and slashes); and if the very first field of the file starts with `ID`, it is quoted (Excel otherwise mistakes such a file for SYLK).
 
 ### Excel
 
 | Parameter | Values / default |
 |---|---|
-| sheetName | Worksheet name; `[ ] : * ? / \` removed, max 31 chars. Empty = `Data` (never "Sheet1") |
+| sheetName | Worksheet name; `[ ] : * ? / \` removed, no apostrophe at the start or the end, max 31 chars. Empty = `Data` (never "Sheet1") |
 | title | Optional title in row 1 (bold 14 pt, merged over the table width). A blank row follows, the header is in row 3. Empty = no title row |
 | boldHeader | Bold header text |
 | headerFillColor | Hex such as `1F4E78` or `#1F4E78`. Empty = dark blue `1F4E78`. `none` = no fill (a thin bottom border is used instead). Header text becomes white or black automatically for contrast |

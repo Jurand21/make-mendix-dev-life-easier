@@ -14,20 +14,24 @@ import { Big } from "big.js";
 
 /** Cell model produced by the Data Grid 2 export request (SheetJS-like): t = s|n|b|d, v = value, z = Excel format. */
 
+/** Whole number from a number, a text or a Mendix Big. */
 function toInt(value, fallback = 0) {
     if (value === null || value === undefined || value === "") return fallback;
     const n = typeof value === "object" && typeof value.toNumber === "function" ? value.toNumber() : Number(value);
     return Number.isFinite(n) ? Math.trunc(n) : fallback;
 }
 
+/** Boolean, or the fallback when there is no value. */
 function toBool(value, fallback = false) {
     return value === null || value === undefined ? fallback : Boolean(value);
 }
 
+/** Text, or an empty text when there is no value. */
 function toStr(value) {
     return value === null || value === undefined ? "" : String(value);
 }
 
+/** True for a missing cell, a missing value and an empty text. */
 function isEmptyCell(cell) {
     if (!cell) return true;
     if (cell.v === null || cell.v === undefined) return true;
@@ -219,6 +223,7 @@ function downloadBytes(bytes, fileName, mimeType, env = globalThis) {
     a.style.display = "none";
     doc.body.appendChild(a);
     a.click();
+    // Clean up later: the browser needs the link for a moment to start the download.
     const timer = setTimeout(() => {
         if (a.parentNode) a.parentNode.removeChild(a);
         env.URL.revokeObjectURL(url);
@@ -254,21 +259,30 @@ function formatDate(date, pattern) {
     return pattern.replace(TOKENS, tok => (tok[0] === "'" ? tok.slice(1, -1) : parts[tok]));
 }
 
+/** True when the cell has a time part, or its format shows hours or seconds. */
 function dateHasTime(cell) {
     const d = cell.v;
     if (d.getUTCHours() || d.getUTCMinutes() || d.getUTCSeconds() || d.getUTCMilliseconds()) return true;
     return typeof cell.z === "string" && /[hs]/i.test(cell.z.replace(/\[.*?\]/g, ""));
 }
 
-/** Neutralise spreadsheet formula injection: text starting with = @ + - (not a number) or tab/CR is prefixed with an apostrophe. */
+/** A sign, then only digits and the characters people put between them: space, dot, comma, brackets, hyphen, slash. */
+const NUMBER_OR_PHONE = /^[+-][\d .,()/-]*\d[\d .,()/-]*$/;
+
+/**
+ * Neutralise spreadsheet formula injection: text starting with = @ + - or tab/CR is prefixed with an apostrophe.
+ * A number or a phone number (-12,5 or +48 600 100 200) stays as it is: it has no letters, so it cannot call a
+ * function, read another cell or start a program.
+ */
 function neutralizeFormula(text) {
     if (text === "") return text;
     const c = text[0];
     if (c === "=" || c === "@" || c === "\t" || c === "\r") return "'" + text;
-    if ((c === "+" || c === "-") && !/^[+-]\s*[\d.,]+\s*$/.test(text)) return "'" + text;
+    if ((c === "+" || c === "-") && !NUMBER_OR_PHONE.test(text)) return "'" + text;
     return text;
 }
 
+/** Turns one grid cell into plain text. */
 function formatCsvValue(cell, o) {
     if (isEmptyCell(cell)) return "";
     switch (cell.t) {
@@ -290,6 +304,7 @@ function formatCsvValue(cell, o) {
     }
 }
 
+/** Puts quotes around a field when it needs them. Quotes inside the text are doubled. */
 function quoteField(text, o, forceQuote = false) {
     const must =
         forceQuote ||
@@ -328,7 +343,8 @@ function buildCsv(table, options) {
     };
     if (o.includeHeader && table.headers.length > 0)
         emit(
-            table.headers.map(h => toStr(h.name)),
+            // A column caption can hold text from the user, so it gets the same protection as a cell.
+            table.headers.map(h => (o.neutralizeFormulas ? neutralizeFormula(toStr(h.name)) : toStr(h.name))),
             true
         );
     for (const row of table.rows)
@@ -366,6 +382,7 @@ function encodeCsv(text, encoding = "utf-8-bom") {
     );
 }
 
+/** Accepts a name ("comma") or the character itself (","). Empty means semicolon. */
 function resolveSeparator(value) {
     const raw = toStr(value);
     const t = raw.trim().toLowerCase();
@@ -378,6 +395,7 @@ function resolveSeparator(value) {
     throw new Error(`GridExport: unsupported separator "${raw}". Use ";" (default), ",", "tab" or "|".`);
 }
 
+/** Empty means: a comma for semicolon and tab files, a dot for the others. */
 function resolveDecimalSeparator(value, separator) {
     const t = toStr(value).trim();
     const dec = t === "" ? (separator === ";" || separator === "\t" ? "," : ".") : t;
@@ -390,6 +408,7 @@ function resolveDecimalSeparator(value, separator) {
     return dec;
 }
 
+/** "minimal" quotes only where needed, "all" quotes every field. */
 function resolveQuoteMode(value) {
     const t = toStr(value).trim().toLowerCase();
     if (t === "" || t === "minimal") return "minimal";
@@ -398,10 +417,12 @@ function resolveQuoteMode(value) {
 }
 
 // ---- action-common ----
+/** Stops with a clear message when a required parameter is empty. */
 function requireName(value, what) {
     if (toStr(value).trim() === "") throw new Error(`GridExport: parameter ${what} is empty.`);
 }
 
+/** Reads the grid and keeps the wanted columns. Returns null when the user cancelled. Tests pass fakes in deps. */
 async function loadTable(p, deps) {
     const maxRows = Math.max(0, toInt(p.maxRows, 0));
     const collect = deps.collectGridData || collectGridData;
@@ -415,6 +436,7 @@ async function loadTable(p, deps) {
 /** Core of the Export_Grid_To_CSV JavaScript action. Returns true on success, false when the grid export was cancelled. */
 async function exportGridToCsv(p, deps = {}) {
     requireName(p.datagridName, "datagridName");
+    // Check the settings first, so a wrong one fails before the grid is read.
     const separator = resolveSeparator(p.separator);
     const decimalSeparator = resolveDecimalSeparator(p.decimalSeparator, separator);
     const quoteMode = resolveQuoteMode(p.quoteMode);

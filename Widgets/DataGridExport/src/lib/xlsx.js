@@ -30,16 +30,29 @@ export function colLetter(index) {
     return s;
 }
 
-/** Excel sheet names have at most 31 characters and no \ / ? * [ ] : characters. */
-export function sanitizeSheetName(name) {
-    let s = toStr(name)
-        .replace(/[\\/?*[\]:]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .replace(/^'+|'+$/g, "");
-    if (s === "") s = "Data";
-    if (s.length > 31) s = s.slice(0, 31).trim();
+/** Removes spaces and apostrophes from both ends, until none is left. */
+function trimSheetName(text) {
+    let s = text;
+    let before;
+    do {
+        before = s;
+        s = s.trim().replace(/^'+|'+$/g, "");
+    } while (s !== before);
     return s;
+}
+
+/**
+ * Excel sheet names have at most 31 characters, no \ / ? * [ ] : characters and no apostrophe at the start or
+ * the end. The ends are cleaned again after the cut to 31 characters, because the cut can leave an apostrophe there.
+ */
+export function sanitizeSheetName(name) {
+    let s = trimSheetName(
+        toStr(name)
+            .replace(/[\\/?*[\]:]/g, " ")
+            .replace(/\s+/g, " ")
+    );
+    if (s.length > 31) s = trimSheetName(s.slice(0, 31));
+    return s === "" ? "Data" : s;
 }
 
 /** Accepts 1F4E78, #1F4E78 or a short form such as #ABC. */
