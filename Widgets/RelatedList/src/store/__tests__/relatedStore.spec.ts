@@ -140,3 +140,84 @@ describe("RelatedStore", () => {
         expect(loaderSide.mountedKeys()).toEqual(["row-1"]);
     });
 });
+
+describe("RelatedStore with two loaders of one name (a page and a pop-up)", () => {
+    const one = [{ id: "1", caption: "One" }];
+    const two = [{ id: "2", caption: "Two" }];
+
+    it("keeps the data of each loader: a publish of one does not remove the rows of the other", () => {
+        const store = fresh();
+        jest.spyOn(console, "warn").mockImplementation(() => undefined);
+        const page = {};
+        const popup = {};
+        store.attachLoader(page);
+        store.attachLoader(popup);
+        store.publish(new Map([["a", one]]), ["a"], false, page);
+        const listener = jest.fn();
+        store.subscribe("a", listener);
+        store.publish(new Map([["b", two]]), ["b"], false, popup);
+        expect(store.getSnapshot("a")).toEqual({ status: "ready", items: one });
+        expect(store.getSnapshot("b")).toEqual({ status: "ready", items: two });
+        expect(listener).not.toHaveBeenCalled();
+        expect(store.isLoaded("a", page)).toBe(true);
+        expect(store.isLoaded("a", popup)).toBe(false);
+    });
+
+    it("prefers the loader that has items when the other one only knows the key as empty", () => {
+        const store = fresh();
+        jest.spyOn(console, "warn").mockImplementation(() => undefined);
+        const page = {};
+        const popup = {};
+        store.attachLoader(page);
+        store.attachLoader(popup);
+        store.publish(new Map(), ["a"], false, popup);
+        expect(store.getSnapshot("a")).toEqual({ status: "ready", items: [] });
+        store.publish(new Map([["a", one]]), ["a"], false, page);
+        expect(store.getSnapshot("a")).toEqual({ status: "ready", items: one });
+        store.publish(new Map(), ["a", "b"], false, popup);
+        expect(store.getSnapshot("a")).toEqual({ status: "ready", items: one });
+    });
+
+    it("removes only the data of the loader that goes away", () => {
+        const store = fresh();
+        jest.spyOn(console, "warn").mockImplementation(() => undefined);
+        const page = {};
+        const popup = {};
+        store.attachLoader(page);
+        const closePopup = store.attachLoader(popup);
+        store.publish(new Map([["a", one]]), ["a"], false, page);
+        store.publish(new Map([["b", two]]), ["b"], false, popup);
+        const a = jest.fn();
+        const b = jest.fn();
+        store.subscribe("a", a);
+        store.subscribe("b", b);
+        closePopup();
+        expect(store.hasLoader()).toBe(true);
+        expect(store.getSnapshot("a")).toEqual({ status: "ready", items: one });
+        expect(store.getSnapshot("b")).toEqual({ status: "loading" });
+        expect(a).not.toHaveBeenCalled();
+        expect(b).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the click action of each loader", () => {
+        const store = fresh();
+        jest.spyOn(console, "warn").mockImplementation(() => undefined);
+        const page = {};
+        const popup = {};
+        store.attachLoader(page);
+        const closePopup = store.attachLoader(popup);
+        const pageClick = jest.fn();
+        const popupClick = jest.fn();
+        store.setItemClick(pageClick, page);
+        store.setItemClick(popupClick, popup);
+        store.clickItem("1");
+        expect(pageClick).toHaveBeenCalledWith("1");
+        expect(popupClick).toHaveBeenCalledWith("1");
+        store.setItemClick(undefined, popup);
+        closePopup();
+        expect(store.canClickItems()).toBe(true);
+        store.clickItem("2");
+        expect(pageClick).toHaveBeenCalledTimes(2);
+        expect(popupClick).toHaveBeenCalledTimes(1);
+    });
+});

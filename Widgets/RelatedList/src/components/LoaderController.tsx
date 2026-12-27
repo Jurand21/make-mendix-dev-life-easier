@@ -138,7 +138,7 @@ export function LoaderController({ builders, ...props }: Props & { builders: Fil
         ctl.pending = undefined;
         ctl.answered = undefined;
         ctl.missing = new Set();
-        const detach = store.attachLoader();
+        const detach = store.attachLoader(ctl);
         const ds: ListValue = latest.current.childSource;
         ds.setLimit(0);
         // An association filter only accepts objects from the "Row options" source, so in association mode it is read
@@ -172,6 +172,7 @@ export function LoaderController({ builders, ...props }: Props & { builders: Fil
     // The click action is optional and needs no extra request: the action comes from the loaded items.
     const hasAction = Boolean(props.onItemClick);
     useEffect(() => {
+        const ctl = control.current;
         store.setItemClick(
             hasAction
                 ? (itemId: string) => {
@@ -181,8 +182,10 @@ export function LoaderController({ builders, ...props }: Props & { builders: Fil
                           action.execute();
                       }
                   }
-                : undefined
+                : undefined,
+            ctl
         );
+        return () => store.setItemClick(undefined, ctl);
     }, [store, hasAction]);
 
     // The Row options arrive after the cells registered: look at the keys again once they are there.
@@ -264,12 +267,12 @@ export function publishPending(
             `Related List Loader "${name}": more than ${props.maxChildren} related objects match this page. Some are missing. Raise "Maximum objects" or narrow the XPath.`
         );
     }
-    store.publish(groups, pending.keys, !pending.filtered);
+    store.publish(groups, pending.keys, !pending.filtered, ctl);
     if (props.showStatus) {
         onStatus({ requests: store.stats.requests, rows: pending.keys.length, objects: items.length, truncated });
     }
     // Rows that appeared while we waited need another request.
-    if (store.mountedKeys().some(key => !store.isLoaded(key))) {
+    if (store.mountedKeys().some(key => !store.isLoaded(key, ctl))) {
         clearTimeout(ctl.timer);
         ctl.timer = setTimeout(rerun, Math.max(0, props.debounce));
     }
@@ -285,7 +288,7 @@ export function applyKeys(store: RelatedStore, props: Props, builders: FilterBui
     const optionIds =
         ctl.missing.size > 0 ? new Set((props.parentOptions?.items ?? []).map(item => String(item.id))) : undefined;
     const arrived = (key: string): boolean => ctl.missing.has(key) && optionIds?.has(key) === true;
-    if (keys.length === 0 || keys.every(key => store.isLoaded(key) && !arrived(key))) {
+    if (keys.length === 0 || keys.every(key => store.isLoaded(key, ctl) && !arrived(key))) {
         return;
     }
     const link = readLink(props);
@@ -326,7 +329,7 @@ export function applyKeys(store: RelatedStore, props: Props, builders: FilterBui
             const filter = buildKeyFilter(builders, link.link, wanted, key => new Big(key), itemFor);
             if (!filter) {
                 ctl.answered = undefined;
-                store.publish(new Map(), wanted);
+                store.publish(new Map(), wanted, false, ctl);
                 return;
             }
             ctl.pending = { keys: wanted, filter, filtered: true, sawLoading: false };
@@ -337,6 +340,9 @@ export function applyKeys(store: RelatedStore, props: Props, builders: FilterBui
                 "filter",
                 `Related List Loader "${store.name}": the filter could not be applied: ${String(error)}`
             );
+            // The cells show the empty text. Without this they would stay on the loading bar forever.
+            ctl.answered = undefined;
+            store.publish(new Map(), wanted, false, ctl);
             return;
         }
     } else {

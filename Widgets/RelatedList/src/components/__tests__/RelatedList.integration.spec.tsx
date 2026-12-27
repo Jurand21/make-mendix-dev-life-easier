@@ -588,3 +588,191 @@ describe("Related List loader and cells", () => {
         expect(ds.requests).toBe(2);
     });
 });
+
+describe("fixes", () => {
+    const dash = { emptyText: { status: "available", value: "\u2014" } as never };
+
+    it("skips related objects with an empty text, for text and for labels", async () => {
+        const ds = new FakeDataSource();
+        const parcels: FakeChild[] = [
+            { id: "x1", parents: ["p1"], caption: "" },
+            { id: "x2", parents: ["p1"], caption: "Test parcel" },
+            { id: "x3", parents: ["p2"], caption: "" }
+        ];
+        const { rerender } = render(<Page ds={ds} keys={["p1", "p2"]} all={parcels} cell={dash} />);
+        await tick();
+        answer(ds, parcels);
+        rerender(<Page ds={ds} keys={["p1", "p2"]} all={parcels} cell={dash} />);
+        await tick();
+        // Before the fix: ", Test parcel" and an empty cell.
+        expect(document.body.textContent).toBe("Test parcel\u2014");
+        const labels = { ...dash, display: "labels" as const };
+        rerender(<Page ds={ds} keys={["p1", "p2"]} all={parcels} cell={labels} />);
+        await tick();
+        expect(screen.getAllByRole("listitem")).toHaveLength(1);
+        expect(document.body.textContent).toBe("Test parcel\u2014");
+    });
+
+    it("shows the empty text for an empty or unavailable row key and does not wait for ever", async () => {
+        const ds = new FakeDataSource();
+        const cells = (
+            <div>
+                <LoaderController {...makeLoaderProps(ds, children, { loaderName: name })} builders={fakeBuilders} />
+                <RelatedCell
+                    {...makeCellProps(undefined, {
+                        ...dash,
+                        loaderName: name,
+                        rowObject: undefined,
+                        rowKey: { status: "available", value: undefined } as never
+                    })}
+                />
+                <RelatedCell
+                    {...makeCellProps(undefined, {
+                        ...dash,
+                        loaderName: name,
+                        rowObject: undefined,
+                        rowKey: { status: "available", value: "" } as never
+                    })}
+                />
+                <RelatedCell
+                    {...makeCellProps(undefined, {
+                        ...dash,
+                        loaderName: name,
+                        rowObject: { status: "unavailable", value: undefined } as never
+                    })}
+                />
+            </div>
+        );
+        const { container } = render(cells);
+        await tick();
+        expect(container.querySelector("[aria-busy='true']")).toBeNull();
+        expect(document.body.textContent).toBe("\u2014\u2014\u2014");
+        expect(getStore(name).mountedKeys()).toEqual([]);
+        expect(ds.requests).toBe(0);
+    });
+
+    it("a row key that is not a number does not block the other rows (numeric key attribute)", async () => {
+        const ds = new FakeDataSource();
+        jest.spyOn(console, "warn").mockImplementation(() => undefined);
+        const stops: FakeChild[] = [{ id: "s1", parents: ["7"], caption: "Rome" }];
+        const loader = {
+            linkType: "attribute" as const,
+            parentKey: {
+                id: "Mod.Stop.Number",
+                type: "Integer",
+                filterable: true,
+                get: () => ({ status: "available", value: "7" })
+            } as never
+        };
+        const key = (value: string): Partial<RelatedListContainerProps> => ({
+            ...dash,
+            loaderName: name,
+            rowObject: undefined,
+            rowKey: { status: "available", value } as never
+        });
+        const page = (): ReactElement => (
+            <div>
+                <LoaderController
+                    {...makeLoaderProps(ds, stops, { loaderName: name, ...loader })}
+                    builders={fakeBuilders}
+                />
+                <RelatedCell {...makeCellProps(undefined, key("7"))} />
+                <RelatedCell {...makeCellProps(undefined, key("abc"))} />
+            </div>
+        );
+        const { rerender, container } = render(page());
+        await tick();
+        expect(ds.requests).toBe(1);
+        ds.deliver([{ id: "s1" }]);
+        rerender(page());
+        await tick();
+        expect(container.querySelector("[aria-busy='true']")).toBeNull();
+        expect(document.body.textContent).toBe("Rome\u2014");
+    });
+
+    it("only row keys that are not numbers: the cells show the empty text, nothing is requested", async () => {
+        const ds = new FakeDataSource();
+        const loader = {
+            linkType: "attribute" as const,
+            parentKey: { id: "Mod.Stop.Number", type: "Integer", filterable: true, get: () => undefined } as never
+        };
+        const { container } = render(
+            <div>
+                <LoaderController
+                    {...makeLoaderProps(ds, [], { loaderName: name, ...loader })}
+                    builders={fakeBuilders}
+                />
+                <RelatedCell
+                    {...makeCellProps(undefined, {
+                        ...dash,
+                        loaderName: name,
+                        rowObject: undefined,
+                        rowKey: { status: "available", value: "abc" } as never
+                    })}
+                />
+            </div>
+        );
+        await tick();
+        expect(container.querySelector("[aria-busy='true']")).toBeNull();
+        expect(document.body.textContent).toBe("\u2014");
+    });
+
+    it("a page and a pop-up with the same loader name both keep their data", async () => {
+        jest.spyOn(console, "warn").mockImplementation(() => undefined);
+        const pageDs = new FakeDataSource();
+        const popupDs = new FakeDataSource();
+        const tags: FakeChild[] = [
+            { id: "t1", parents: ["q1"], caption: "Tag 1" },
+            { id: "t2", parents: ["q1"], caption: "Tag 2" }
+        ];
+        const both = (popup: boolean): ReactElement => (
+            <div>
+                <div data-testid="page">
+                    <Page ds={pageDs} keys={["p1", "p2"]} />
+                </div>
+                {popup && (
+                    <div data-testid="popup">
+                        <Page ds={popupDs} keys={["q1"]} all={tags} />
+                    </div>
+                )}
+            </div>
+        );
+        const { rerender } = render(both(false));
+        await tick();
+        answer(pageDs);
+        rerender(both(false));
+        await tick();
+        expect(screen.getByTestId("page").textContent).toContain("Delivery 1, Delivery 11");
+
+        // The pop-up opens. Answer every request until nothing is asked any more.
+        rerender(both(true));
+        for (let round = 0; round < 6; round++) {
+            await tick();
+            if (pageDs.status === "loading") {
+                answer(pageDs);
+            }
+            if (popupDs.status === "loading") {
+                answer(popupDs, tags);
+            }
+            rerender(both(true));
+        }
+        await tick();
+        expect(screen.getByTestId("popup").textContent).toBe("Tag 1, Tag 2");
+        expect(screen.getByTestId("page").textContent).toContain("Delivery 1, Delivery 11");
+        expect(screen.getByTestId("page").textContent).toContain("Delivery 2, Delivery 12");
+        expect(document.querySelector("[aria-busy='true']")).toBeNull();
+        // No endless reloading: each loader asks at most twice (before and after it sees the cells of the other).
+        expect(popupDs.requests).toBeLessThanOrEqual(2);
+        expect(pageDs.requests).toBeLessThanOrEqual(2);
+
+        // The pop-up closes: the page keeps its rows without a new request.
+        const requests = pageDs.requests;
+        rerender(both(false));
+        await tick();
+        rerender(both(false));
+        await tick();
+        expect(screen.getByTestId("page").textContent).toContain("Delivery 1, Delivery 11");
+        expect(document.querySelector("[aria-busy='true']")).toBeNull();
+        expect(pageDs.requests).toBe(requests);
+    });
+});

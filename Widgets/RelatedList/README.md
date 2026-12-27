@@ -63,6 +63,8 @@ See [docs/PROPERTIES-LAYOUT.md](docs/PROPERTIES-LAYOUT.md) for the full list. In
 ## Limitations
 
 - One loader serves one child list. Use another loader (and loader name) for another relation, for example a second column.
+- A page and a pop-up opened from it can use the same loader name: each loader keeps its own data. Different names are still better, because a loader then asks only for its own rows.
+- Related objects with an empty caption are not shown. A row whose Row key is empty, or is not a number while the Key attribute is numeric, shows the Empty text.
 - All rows of a page must fit in **Maximum objects** children. If more match, some children are missing and a warning is logged.
 - Group order is the order of the data source (use the Sort attribute).
 - **More text** is a plain string, not translatable through Studio Pro.

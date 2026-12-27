@@ -128,3 +128,41 @@ describe("buildKeyFilter with real row objects", () => {
         ).toBeUndefined();
     });
 });
+
+describe("row keys that cannot be used", () => {
+    const numeric: ParentLink = { mode: "attribute", id: "M.Stop.Number", numeric: true };
+    const strict = (key: string): unknown => {
+        if (!/^\d+$/.test(key)) {
+            throw new Error("not a number");
+        }
+        return Number(key);
+    };
+
+    it("leaves out a key that is not a number and keeps the other keys", () => {
+        expect(buildKeyFilter(fakeBuilders, numeric, ["7", "abc"], strict)).toEqual({
+            equals: [{ attr: "M.Stop.Number" }, { lit: 7 }]
+        });
+        expect(buildKeyFilter(fakeBuilders, numeric, ["abc"], strict)).toBeUndefined();
+    });
+});
+
+describe("groupChildren with empty captions", () => {
+    it("leaves out children with an empty caption, so no separator or label stands alone", () => {
+        const groups = groupChildren(
+            [
+                { id: "c1", parents: ["p1"], caption: "" },
+                { id: "c2", parents: ["p1"], caption: "Test parcel" },
+                { id: "c3", parents: ["p1"], caption: "   " },
+                { id: "c4", parents: ["p2"], caption: "" }
+            ],
+            undefined
+        )!;
+        expect(groups.get("p1")).toEqual([{ id: "c2", caption: "Test parcel" }]);
+        // Only empty captions: no group, so the cell shows the empty text.
+        expect(groups.has("p2")).toBe(false);
+    });
+
+    it("still waits while a caption is loading", () => {
+        expect(groupChildren([{ id: "c1", parents: ["p1"], caption: undefined }], undefined)).toBeUndefined();
+    });
+});

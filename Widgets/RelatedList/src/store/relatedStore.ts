@@ -31,6 +31,16 @@ export interface StoreStats {
     truncated: boolean;
 }
 
+/** The data of one loader. Two loaders with one name (a page and a pop-up) each keep their own part. */
+interface LoaderData {
+    data: Map<string, CellSnapshot>;
+    complete: boolean;
+    itemClick?: (itemId: string) => void;
+}
+
+/** Used when a caller names no loader. */
+const SHARED_LOADER = {};
+
 const REGISTRY_KEY = Symbol.for("mxdevease.relatedlist.registry");
 const REGISTRY_VERSION = 1;
 
@@ -47,14 +57,12 @@ export class RelatedStore {
     readonly stats: StoreStats = { requests: 0, publishes: 0, truncated: false };
 
     private readonly mounted = new Map<string, number>();
-    private data = new Map<string, CellSnapshot>();
-    private complete = false;
+    private readonly parts = new Map<object, LoaderData>();
     private readonly cellListeners = new Map<string, Set<() => void>>();
     private readonly keyListeners = new Set<() => void>();
     private readonly loaderListeners = new Set<() => void>();
     private readonly warned = new Set<string>();
     private loaders = 0;
-    private itemClick: ((itemId: string) => void) | undefined;
     private keysNotifyScheduled = false;
     private loaderVersion = 0;
 
@@ -97,9 +105,20 @@ export class RelatedStore {
         };
     }
 
-    /** The snapshot object stays the same until the group of this key really changes. */
+    /**
+     * The snapshot object stays the same until the group of this key really changes. With more than one loader the
+     * first one that has items for the key wins; a loader that knows the key but has no items gives the empty list.
+     */
     getSnapshot(key: string): CellSnapshot {
-        return this.data.get(key) ?? (this.complete ? EMPTY : LOADING);
+        let known = false;
+        for (const part of this.parts.values()) {
+            const snapshot = part.data.get(key);
+            if (snapshot && snapshot.status === "ready" && snapshot.items.length > 0) {
+                return snapshot;
+            }
+            known = known || snapshot !== undefined || part.complete;
+        }
+        return known ? EMPTY : LOADING;
     }
 
     // ---- loader side ------------------------------------------------------------------------------------------
@@ -109,9 +128,10 @@ export class RelatedStore {
         return Array.from(this.mounted.keys()).sort();
     }
 
-    /** True when the store already has the data of this key (or has the data of every key). */
-    isLoaded(key: string): boolean {
-        return this.complete || this.data.has(key);
+    /** True when this loader already has the data of this key (or has the data of every key). */
+    isLoaded(key: string, loader: object = SHARED_LOADER): boolean {
+        const part = this.parts.get(loader);
+        return part !== undefined && (part.complete || part.data.has(key));
     }
 
     /** The loader listens here. One call per burst of mounts and unmounts. */
@@ -125,12 +145,15 @@ export class RelatedStore {
     /**
      * Gives the cells their data. `requestedKeys` are the keys the data was loaded for; keys without children get an
      * empty list. With `complete` the data source was not filtered, so every key (also later ones) is known.
+     * `loader` says whose data it is: a publish only replaces the data of the same loader.
      */
     publish(
         groups: ReadonlyMap<string, readonly RelatedItem[]>,
         requestedKeys: readonly string[],
-        complete = false
+        complete = false,
+        loader: object = SHARED_LOADER
     ): void {
+        const part = this.part(loader);
         const next = new Map<string, CellSnapshot>();
         const keys = new Set<string>(requestedKeys);
         if (complete) {
@@ -139,7 +162,7 @@ export class RelatedStore {
         }
         keys.forEach(key => {
             const items = groups.get(key) ?? [];
-            const previous = this.data.get(key);
+            const previous = part.data.get(key);
             if (previous && previous.status === "ready" && sameItems(previous.items, items)) {
                 next.set(key, previous);
             } else if (items.length === 0) {
@@ -148,29 +171,15 @@ export class RelatedStore {
                 next.set(key, Object.freeze({ status: "ready" as const, items: Object.freeze(items.slice()) }));
             }
         });
-        const changed = new Set<string>();
-        next.forEach((snapshot, key) => {
-            if (this.getSnapshot(key) !== snapshot) {
-                changed.add(key);
-            }
-        });
-        this.data.forEach((snapshot, key) => {
-            if (!next.has(key) && snapshot !== LOADING) {
-                changed.add(key);
-            }
-        });
-        const wasComplete = this.complete;
-        this.data = next;
-        this.complete = complete;
         this.stats.publishes++;
-        if (wasComplete !== complete) {
-            this.cellListeners.forEach((_, key) => changed.add(key));
-        }
-        changed.forEach(key => this.cellListeners.get(key)?.forEach(listener => listener()));
+        this.changeData(() => {
+            part.data = next;
+            part.complete = complete;
+        });
     }
 
-    /** The loader mounted. Returns the function that detaches it again and puts the cells back to loading. */
-    attachLoader = (): (() => void) => {
+    /** The loader mounted. Returns the function that detaches it again and puts its cells back to loading. */
+    attachLoader = (loader: object = SHARED_LOADER): (() => void) => {
         this.loaders++;
         if (this.loaders === 1) {
             // A new page visit: the status line counts the requests of this visit only.
@@ -194,7 +203,10 @@ export class RelatedStore {
             this.loaders--;
             if (this.loaders <= 0) {
                 this.loaders = 0;
-                this.reset();
+                this.changeData(() => this.parts.clear());
+            } else if (loader !== SHARED_LOADER) {
+                // Another loader with the same name stays (a page behind a pop-up): only the data of this one goes.
+                this.changeData(() => this.parts.delete(loader));
             }
             this.bumpLoader();
         };
@@ -209,13 +221,14 @@ export class RelatedStore {
         this.stats.truncated = truncated;
     }
 
-    setItemClick(handler: ((itemId: string) => void) | undefined): void {
-        if (this.itemClick === handler) {
+    setItemClick(handler: ((itemId: string) => void) | undefined, loader: object = SHARED_LOADER): void {
+        const part = this.part(loader);
+        if (part.itemClick === handler) {
             return;
         }
-        const changedEnabled = Boolean(this.itemClick) !== Boolean(handler);
-        this.itemClick = handler;
-        if (changedEnabled) {
+        const wasEnabled = this.canClickItems();
+        part.itemClick = handler;
+        if (wasEnabled !== this.canClickItems()) {
             this.bumpLoader();
         }
     }
@@ -224,10 +237,11 @@ export class RelatedStore {
 
     hasLoader = (): boolean => this.loaders > 0;
 
-    canClickItems = (): boolean => this.itemClick !== undefined;
+    canClickItems = (): boolean => Array.from(this.parts.values()).some(part => part.itemClick !== undefined);
 
+    /** Every loader looks for the object in its own data source, so only the loader that has it runs its action. */
     clickItem(itemId: string): void {
-        this.itemClick?.(itemId);
+        this.parts.forEach(part => part.itemClick?.(itemId));
     }
 
     /** Subscribes to loader presence changes. */
@@ -254,12 +268,25 @@ export class RelatedStore {
 
     // ---- internals -------------------------------------------------------------------------------------------
 
-    private reset(): void {
-        const keys = Array.from(this.data.keys());
-        this.data = new Map();
-        this.complete = false;
-        this.itemClick = undefined;
-        keys.forEach(key => this.cellListeners.get(key)?.forEach(listener => listener()));
+    private part(loader: object): LoaderData {
+        let part = this.parts.get(loader);
+        if (!part) {
+            part = { data: new Map(), complete: false };
+            this.parts.set(loader, part);
+        }
+        return part;
+    }
+
+    /** Changes the data and tells the cells whose snapshot is different afterwards. */
+    private changeData(change: () => void): void {
+        const before = new Map<string, CellSnapshot>();
+        this.cellListeners.forEach((_, key) => before.set(key, this.getSnapshot(key)));
+        change();
+        before.forEach((snapshot, key) => {
+            if (this.getSnapshot(key) !== snapshot) {
+                this.cellListeners.get(key)?.forEach(listener => listener());
+            }
+        });
     }
 
     private bumpLoader(): void {
