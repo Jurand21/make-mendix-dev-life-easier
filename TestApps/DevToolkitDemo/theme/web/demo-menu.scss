@@ -1,0 +1,59 @@
+// Left menu of the demo app: when the menu is closed, show every icon with its full name below it.
+:root {
+    --navsidebar-width-closed: 96px;
+}
+
+@media (min-width: 768px) {
+    .layout-atlas .mx-scrollcontainer:not(.mx-scrollcontainer-open) > .region-sidebar {
+        // The submenu opens outside the narrow menu
+        overflow: visible;
+
+        .mx-scrollcontainer-wrapper .mx-navigationtree .navbar-inner > ul > li {
+            position: relative;
+
+            & > a {
+                flex-direction: column;
+                justify-content: center;
+                gap: 4px;
+                height: auto;
+                min-height: 64px;
+                padding: var(--spacing-small) 4px;
+                font-size: 12px;
+                line-height: 1.25;
+                text-align: center;
+                white-space: normal;
+
+                .mx-icon-lined {
+                    width: auto;
+                    height: auto;
+                    margin: 0;
+                    padding: 0;
+                }
+
+                .caret {
+                    display: none;
+                }
+            }
+
+            // Submenu: next to its own item, also when it is opened with the keyboard
+            &.mx-navigationtree-has-items:hover > ul,
+            &.mx-navigationtree-has-items:has(:focus-visible) > ul {
+                position: absolute;
+                z-index: 100;
+                top: 0;
+                bottom: auto;
+                left: 100%;
+                display: block;
+                min-width: 180px;
+                padding: var(--spacing-small) 0;
+            }
+        }
+    }
+}
+
+// Open menu: less space at the sides and around the icons, so the longest name fits
+.layout-atlas .mx-scrollcontainer.mx-scrollcontainer-open > .region-sidebar .mx-scrollcontainer-wrapper {
+    --navsidebar-icon-width: 36px;
+    padding-left: var(--spacing-small);
+    padding-right: var(--spacing-small);
+}
