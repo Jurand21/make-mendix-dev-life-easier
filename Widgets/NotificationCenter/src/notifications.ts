@@ -76,19 +76,37 @@ export function timeText(date: Date | undefined, now: number, language: string |
     return unit === "second" ? format.format(0, "second") : format.format(Math.trunc(seconds / size), unit);
 }
 
-/** Known notifications per widget. Outside React, so opening another page does not repeat the pop-ups. */
-const known = new Map<string, Set<string>>();
+interface Known {
+    seen: Set<string>;
+    /** The newest date that was loaded so far (milliseconds). */
+    newest: number;
+    /** The last load did not hold every notification (Maximum notifications). */
+    hadMore: boolean;
+}
 
-/** Returns the unread notifications that were not there before. The first load only fills the list. */
-export function takeNew(key: string, notices: Notice[], max: number): Notice[] {
-    const seen = known.get(key);
-    if (!seen) {
-        known.set(key, new Set(notices.map(n => n.id)));
+/** Known notifications per widget. Outside React, so opening another page does not repeat the pop-ups. */
+const known = new Map<string, Known>();
+
+/**
+ * Returns the unread notifications that were not there before. The first load only fills the list.
+ *
+ * Only a part is loaded when there are more than Maximum notifications (`hasMore`). When the user reads or
+ * deletes one, an older notification moves into the loaded part. It was not seen before, but it is not new:
+ * after a partial load, a notification counts as new only when its date is later than every date seen so far.
+ */
+export function takeNew(key: string, notices: Notice[], max: number, hasMore = false): Notice[] {
+    const newest = notices.reduce((latest, n) => Math.max(latest, n.date?.getTime() ?? -Infinity), -Infinity);
+    const state = known.get(key);
+    if (!state) {
+        known.set(key, { seen: new Set(notices.map(n => n.id)), newest, hadMore: hasMore });
         return [];
     }
-    const fresh = notices.filter(n => !seen.has(n.id));
-    fresh.forEach(n => seen.add(n.id));
-    return fresh.filter(n => !n.read).slice(0, max);
+    const isNew = (n: Notice): boolean => !state.hadMore || n.date === undefined || n.date.getTime() > state.newest;
+    const fresh = notices.filter(n => !state.seen.has(n.id) && !n.read && isNew(n));
+    notices.forEach(n => state.seen.add(n.id));
+    state.newest = Math.max(state.newest, newest);
+    state.hadMore = hasMore;
+    return fresh.slice(0, max);
 }
 
 /** Test helper. */

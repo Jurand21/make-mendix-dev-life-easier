@@ -57,13 +57,13 @@ export function NotificationCenter(props: NotificationCenterContainerProps): Rea
         if (status !== "available" || !loaded.items) {
             return;
         }
-        const fresh = takeNew(props.name, notices, maxToasts);
+        const fresh = takeNew(props.name, notices, maxToasts, loaded.hasMore);
         if (fresh.length > 0 && props.showToasts) {
             // Arrived data is an event from outside: takeNew returns every notification once, so this cannot loop.
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setToasts(old => [...old, ...fresh.reverse()].slice(-maxToasts));
         }
-    }, [status, loaded.items, notices, props.name, props.showToasts, maxToasts]);
+    }, [status, loaded.items, loaded.hasMore, notices, props.name, props.showToasts, maxToasts]);
 
     // Ask the server for new data, but not while the last request is still running.
     usePolling(props.refreshSeconds, () => {
